@@ -1,0 +1,437 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+
+import {
+  FINAL_EXAM_COUNT,
+  GROUP_ROUNDS,
+  SIGFIG_ITEMS,
+  PRECISION_QUESTIONS,
+  PROPERTY_ITEMS,
+  ATOM_QUESTIONS,
+  ION_QUESTIONS,
+  SPECTRUM_QUESTIONS,
+  FLAME_QUESTIONS,
+  GROUP_QUESTIONS,
+  RUTHERFORD_QUESTIONS,
+  thermalQuestions,
+  massQuestions,
+  densityQuestions,
+  sigFigQuestions,
+  precisionQuestions,
+  propertyQuestions,
+  atomQuestions,
+  ionQuestions,
+  photonQuestions,
+  spectrumQuestions,
+  flameQuestions,
+  forgeQuestions,
+  nameQuestions,
+  prefixQuestions,
+  groupQuestions,
+  rutherfordQuestions,
+  finalExamQuestions,
+} from '../src/data/banks.js';
+import { PREFIXES, COMPOUNDS } from '../src/data/compounds.js';
+import { analyzeSigFigs } from '../src/lib/sigfigs.js';
+import { UNITS, GAMES } from '../src/data/units.js';
+import { ELEMENTS } from '../src/data/elements.js';
+
+let checks = 0;
+
+function check(name, fn) {
+  try {
+    fn();
+    checks += 1;
+  } catch (error) {
+    console.error(`\nFAIL: ${name}`);
+    throw error;
+  }
+}
+
+function textOf(html) {
+  return String(html)
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([.,!?;:])/g, '$1')
+    .trim();
+}
+
+function near(actual, expected, epsilon = 1e-9) {
+  assert.ok(
+    Number.isFinite(actual) && Math.abs(actual - expected) <= epsilon,
+    `expected ${actual} to be within ${epsilon} of ${expected}`,
+  );
+}
+
+function validateQuestion(question, label) {
+  assert.ok(question && typeof question === 'object', `${label}: missing question`);
+  assert.ok(['choice', 'number', 'text'].includes(question.kind), `${label}: unknown kind ${question.kind}`);
+  assert.ok(typeof question.prompt === 'string' && question.prompt.length > 0, `${label}: missing prompt`);
+
+  if (question.kind === 'choice') {
+    assert.ok(Array.isArray(question.options) && question.options.length >= 2, `${label}: missing options`);
+    assert.ok(
+      Number.isInteger(question.answer) && question.answer >= 0 && question.answer < question.options.length,
+      `${label}: answer index ${question.answer} is outside 0..${question.options.length - 1}`,
+    );
+    assert.equal(
+      question.options[question.answer],
+      question.solution,
+      `${label}: answer index points at the wrong option`,
+    );
+    assert.equal(
+      new Set(question.options).size,
+      question.options.length,
+      `${label}: duplicate options`,
+    );
+    assert.ok(question.options.every((option) => typeof option === 'string'), `${label}: non-string option`);
+  }
+
+  if (question.kind === 'number') {
+    assert.ok(Number.isFinite(question.value), `${label}: non-finite answer value`);
+    assert.ok(Number.isFinite(question.tolerance) && question.tolerance >= 0, `${label}: invalid tolerance`);
+    assert.ok(typeof question.solution === 'string' && question.solution.length > 0, `${label}: missing solution`);
+  }
+
+  if (question.kind === 'text') {
+    assert.ok(Array.isArray(question.accept) && question.accept.length > 0, `${label}: missing accepted answer`);
+    assert.ok(typeof question.solution === 'string' && question.solution.length > 0, `${label}: missing solution`);
+  }
+}
+
+check('data counts and unit/game metadata stay consistent', () => {
+  assert.equal(UNITS.length, 8, 'there should be eight units');
+  assert.equal(GAMES.length, 16, 'there should be sixteen games');
+  assert.equal(ELEMENTS.length, 118, 'the periodic table should contain 118 elements');
+  assert.equal(FINAL_EXAM_COUNT, 25, 'the final exam should be 25 questions');
+  assert.equal(new Set(GAMES.map((game) => game.id)).size, GAMES.length, 'game ids must be unique');
+
+  for (const unit of UNITS) {
+    const ids = GAMES.filter((game) => game.unit === unit.num).map((game) => game.id).sort();
+    assert.deepEqual(
+      [...unit.games].sort(),
+      ids,
+      `Unit ${unit.num} game list does not match the GAMES table`,
+    );
+  }
+
+  for (const game of GAMES) {
+    assert.ok(UNITS.some((unit) => unit.num === game.unit), `Game ${game.id} points at a missing unit`);
+  }
+
+  assert.equal(GROUP_ROUNDS.length, 9, 'Group Hunt should cover all nine families');
+});
+
+check('every generated question has a valid answer shape', () => {
+  const generators = [
+    ['thermal', () => thermalQuestions(10)],
+    ['mass', () => massQuestions(20)],
+    ['density', () => densityQuestions(20)],
+    ['sigfig', () => sigFigQuestions(SIGFIG_ITEMS.length)],
+    ['precision', () => precisionQuestions(PRECISION_QUESTIONS.length)],
+    ['property', () => propertyQuestions(PROPERTY_ITEMS.length)],
+    ['atom', () => atomQuestions(ATOM_QUESTIONS.length)],
+    ['ion', () => ionQuestions(ION_QUESTIONS.length)],
+    ['photon', () => photonQuestions(10)],
+    ['spectrum', () => spectrumQuestions(SPECTRUM_QUESTIONS.length)],
+    ['flame', () => flameQuestions(FLAME_QUESTIONS.length)],
+    ['forge', () => forgeQuestions(COMPOUNDS.length)],
+    ['name', () => nameQuestions(COMPOUNDS.length)],
+    ['prefix', () => prefixQuestions(PREFIXES.length)],
+    ['group', () => groupQuestions(GROUP_QUESTIONS.length)],
+    ['rutherford', () => rutherfordQuestions(RUTHERFORD_QUESTIONS.length)],
+  ];
+
+  for (const [name, generate] of generators) {
+    for (let run = 0; run < 3; run += 1) {
+      const questions = generate();
+      assert.ok(questions.length > 0, `${name} returned no questions`);
+      questions.forEach((question, index) => validateQuestion(question, `${name}[${index}]`));
+    }
+  }
+
+  const final = finalExamQuestions();
+  assert.equal(final.length, FINAL_EXAM_COUNT, 'final exam builder returned the wrong number of questions');
+  final.forEach((question, index) => validateQuestion(question, `final[${index}]`));
+});
+
+check('fixed question banks cover every published item', () => {
+  const fixed = [
+    ['sigfig', SIGFIG_ITEMS, sigFigQuestions(SIGFIG_ITEMS.length)],
+    ['precision', PRECISION_QUESTIONS, precisionQuestions(PRECISION_QUESTIONS.length)],
+    ['property', PROPERTY_ITEMS, propertyQuestions(PROPERTY_ITEMS.length)],
+    ['atom', ATOM_QUESTIONS, atomQuestions(ATOM_QUESTIONS.length)],
+    ['ion', ION_QUESTIONS, ionQuestions(ION_QUESTIONS.length)],
+    ['spectrum', SPECTRUM_QUESTIONS, spectrumQuestions(SPECTRUM_QUESTIONS.length)],
+    ['flame', FLAME_QUESTIONS, flameQuestions(FLAME_QUESTIONS.length)],
+    ['prefix', PREFIXES, prefixQuestions(PREFIXES.length)],
+    ['group', GROUP_QUESTIONS, groupQuestions(GROUP_QUESTIONS.length)],
+    ['rutherford', RUTHERFORD_QUESTIONS, rutherfordQuestions(RUTHERFORD_QUESTIONS.length)],
+  ];
+
+  for (const [name, pool, questions] of fixed) {
+    assert.equal(questions.length, pool.length, `${name} did not publish every item in its bank`);
+    questions.forEach((question, index) => validateQuestion(question, `${name}[${index}]`));
+  }
+});
+
+check('zero-input significant figures are handled without contradiction', () => {
+  for (const [input, expected] of [['0', 1], ['0.0', 1], ['0.00', 2], ['0.000', 3]]) {
+    const result = analyzeSigFigs(input);
+    assert.ok(result, `${input}: no sig-fig result`);
+    assert.equal(result.count, expected, `${input}: wrong significant-figure count`);
+    assert.doesNotMatch(
+      result.note,
+      /every digit shown is significant/i,
+      `${input}: contradictory all-zero note`,
+    );
+  }
+});
+
+check('mass questions conserve mass and magnesium uses its 3:2:5 ratio', () => {
+  const questions = massQuestions(250);
+  const seen = { decompose: 0, hydrogen: 0, magnesium: 0, vessel: 0, mercury: 0 };
+
+  for (const question of questions) {
+    const prompt = textOf(question.prompt);
+
+    const decompose = /A ([\d.]+) g sample of a compound decomposes into ([\d.]+) g/.exec(prompt);
+    if (decompose) {
+      seen.decompose += 1;
+      const expected = Number(decompose[1]) - Number(decompose[2]);
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      const equation = /gas = ([\d.]+) − ([\d.]+) = ([\d.]+) g/.exec(textOf(question.explain));
+      assert.ok(equation, 'decomposition explanation must show the subtraction');
+      near(Number(equation[1]), Number(decompose[1]));
+      near(Number(equation[2]), Number(decompose[2]));
+      near(Number(equation[3]), expected);
+      continue;
+    }
+
+    const hydrogen = /^([\d.]+) g of hydrogen burns completely in ([\d.]+) g of oxygen/.exec(prompt);
+    if (hydrogen) {
+      seen.hydrogen += 1;
+      const h2 = Number(hydrogen[1]);
+      const o2 = Number(hydrogen[2]);
+      assert.equal(o2, 8 * h2, 'hydrogen/oxygen masses must use the 1:8 ratio');
+      const expected = h2 + o2;
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      assert.match(question.explain, /1 : 8/, 'hydrogen explanation must state the mass ratio');
+      const equation = /mass ([\d.]+) \+ ([\d.]+) = ([\d.]+) g/.exec(textOf(question.explain));
+      assert.ok(equation, 'hydrogen explanation must show the addition');
+      near(Number(equation[1]), h2);
+      near(Number(equation[2]), o2);
+      near(Number(equation[3]), expected);
+      continue;
+    }
+
+    const magnesium = /Magnesium burns in oxygen to make ([\d.]+) g of magnesium oxide\. If ([\d.]+) g of magnesium/.exec(prompt);
+    if (magnesium) {
+      seen.magnesium += 1;
+      const product = Number(magnesium[1]);
+      const metal = Number(magnesium[2]);
+      const oxygen = product - metal;
+      near(metal / oxygen, 1.5);
+      near(question.value, oxygen);
+      near(parseFloat(question.solution), oxygen);
+      assert.match(question.explain, /3 : 2 : 5/, 'magnesium explanation must state the mass ratio');
+      const equation = /([\d.]+) g Mg reacts with ([\d.]+) g O₂ to make ([\d.]+) g MgO/.exec(textOf(question.explain));
+      assert.ok(equation, 'magnesium explanation must show all three masses');
+      near(Number(equation[1]), metal);
+      near(Number(equation[2]), oxygen);
+      near(Number(equation[3]), product);
+      continue;
+    }
+
+    const vessel = /starts with ([\d.]+) g of reactants\. When the reaction stops, ([\d.]+) g of reactant is left over and ([\d.]+) g of solid product/.exec(prompt);
+    if (vessel) {
+      seen.vessel += 1;
+      const expected = Number(vessel[1]) - Number(vessel[2]) - Number(vessel[3]);
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      const equation = /gas = ([\d.]+) − ([\d.]+) − ([\d.]+) = ([\d.]+) g/.exec(textOf(question.explain));
+      assert.ok(equation, 'vessel explanation must show the full subtraction');
+      near(Number(equation[1]), Number(vessel[1]));
+      near(Number(equation[2]), Number(vessel[2]));
+      near(Number(equation[3]), Number(vessel[3]));
+      near(Number(equation[4]), expected);
+      continue;
+    }
+
+    const mercury = /total mass of the products is chosen to be ([\d.]+) g\. If ([\d.]+) g of oxygen/.exec(prompt);
+    if (mercury) {
+      seen.mercury += 1;
+      const expected = Number(mercury[1]) - Number(mercury[2]);
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      const equation = /mercury = ([\d.]+) − ([\d.]+) = ([\d.]+) g/.exec(textOf(question.explain));
+      assert.ok(equation, 'mercury explanation must show the subtraction');
+      near(Number(equation[1]), Number(mercury[1]));
+      near(Number(equation[2]), Number(mercury[2]));
+      near(Number(equation[3]), expected);
+      continue;
+    }
+
+    assert.fail(`unrecognized mass question: ${prompt}`);
+  }
+
+  for (const [kind, count] of Object.entries(seen)) {
+    assert.ok(count > 0, `mass suite did not generate a ${kind} question`);
+  }
+});
+
+check('density explanations match the arithmetic shown in their prompts', () => {
+  const questions = densityQuestions(300);
+  const seen = { density: 0, mass: 0, volume: 0 };
+
+  for (const question of questions) {
+    const prompt = textOf(question.prompt);
+
+    const density = /A ([\d.]+) g block of .*? has a volume of ([\d.]+) cm³/.exec(prompt);
+    if (density) {
+      seen.density += 1;
+      const expected = Number((Number(density[1]) / Number(density[2])).toFixed(3));
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      assert.match(question.explain, /≈/, 'density explanation must use an approximate equality');
+      assert.match(question.explain, /d = m \/ V/);
+      const equation = /d = m \/ V = ([\d.]+) g ÷ ([\d.]+) cm³ ≈ ([\d.]+) g\/cm³/.exec(textOf(question.explain));
+      assert.ok(equation, 'density explanation must show m, V and the result');
+      near(Number(equation[1]), Number(density[1]));
+      near(Number(equation[2]), Number(density[2]));
+      near(Number(equation[1]) / Number(equation[2]), Number(equation[3]), 0.001);
+      near(Number(equation[3]), expected);
+      continue;
+    }
+
+    const mass = /What is the mass of ([\d.]+) cm³ of .*? Its density is ([\d.]+) g\/cm³/.exec(prompt);
+    if (mass) {
+      seen.mass += 1;
+      const expected = Number((Number(mass[2]) * Number(mass[1])).toFixed(1));
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      assert.match(question.explain, /≈/, 'mass explanation must use an approximate equality');
+      assert.match(question.explain, /m = d × V/);
+      const equation = /m = d × V = ([\d.]+) × ([\d.]+) ≈ ([\d.]+) g/.exec(textOf(question.explain));
+      assert.ok(equation, 'mass explanation must show d, V and the result');
+      near(Number(equation[1]), Number(mass[2]));
+      near(Number(equation[2]), Number(mass[1]));
+      near(Number(equation[1]) * Number(equation[2]), Number(equation[3]), 0.051);
+      near(Number(equation[3]), expected);
+      continue;
+    }
+
+    const volume = /What volume does ([\d.]+) g of .*? occupy\? Its density is ([\d.]+) g\/cm³/.exec(prompt);
+    if (volume) {
+      seen.volume += 1;
+      const expected = Number((Number(volume[1]) / Number(volume[2])).toFixed(2));
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      assert.match(question.explain, /≈/, 'volume explanation must use an approximate equality');
+      assert.match(question.explain, /V = m \/ d/);
+      const equation = /V = m \/ d = ([\d.]+) ÷ ([\d.]+) ≈ ([\d.]+) cm³/.exec(textOf(question.explain));
+      assert.ok(equation, 'volume explanation must show m, d and the result');
+      near(Number(equation[1]), Number(volume[1]));
+      near(Number(equation[2]), Number(volume[2]));
+      near(Number(equation[1]) / Number(equation[2]), Number(equation[3]), 0.006);
+      near(Number(equation[3]), expected);
+      continue;
+    }
+
+    assert.fail(`unrecognized density question: ${prompt}`);
+  }
+
+  for (const [kind, count] of Object.entries(seen)) {
+    assert.ok(count > 0, `density suite did not generate a ${kind} question`);
+  }
+});
+
+const VIEWS_ROOT = new URL('../src/views/', import.meta.url);
+const SRC_ROOT = new URL('../src/', import.meta.url);
+
+function collectJsFiles(root) {
+  const files = [];
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    const url = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, root);
+    if (entry.isDirectory()) files.push(...collectJsFiles(url));
+    else if (entry.name.endsWith('.js')) files.push(url);
+  }
+  return files;
+}
+
+check('view files do not hardcode the headline counts', () => {
+  const views = [...collectJsFiles(VIEWS_ROOT), new URL('../src/main.js', import.meta.url)];
+
+  for (const url of views) {
+    const name = url.pathname.split('/').slice(-2).join('/');
+    const source = readFileSync(url, 'utf8');
+    assert.doesNotMatch(
+      source,
+      /\b(?:8\s+units?|16\s+games?|25\s+questions?|118\s+elements?)\b/i,
+      `${name} contains a hardcoded headline count`,
+    );
+    assert.doesNotMatch(source, /\ball\s+16\b|\bAll\s+16\b/, `${name} contains a hardcoded game total`);
+    assert.doesNotMatch(source, /\b(?:Eight|sixteen|Twenty-five)\b/, `${name} contains a spelled-out hardcoded count`);
+  }
+});
+
+check('data and game sources keep the headline counts derived', () => {
+  for (const url of collectJsFiles(SRC_ROOT)) {
+    const name = url.pathname.split('/').slice(-2).join('/');
+    const source = readFileSync(url, 'utf8');
+    assert.doesNotMatch(
+      source,
+      /\b(?:8\s+units?|16\s+games?|25\s+questions?|118\s+elements?)\b/i,
+      `${name} contains a hardcoded headline count`,
+    );
+    assert.doesNotMatch(
+      source,
+      /\b(?:10|ten)\s+(?:prefix(?:es)?|pairs?)\b/i,
+      `${name} contains a hardcoded prefix count`,
+    );
+  }
+
+  const read = (path) => readFileSync(new URL(path, SRC_ROOT), 'utf8');
+  const countOf = (source, pattern) => (source.match(pattern) || []).length;
+
+  const home = read('views/home.js');
+  assert.match(home, /const UNIT_COUNT = UNITS\.length/);
+  assert.match(home, /const GAME_COUNT = GAMES\.length/);
+  assert.match(home, /const ELEMENT_COUNT = ELEMENTS\.length/);
+  assert.match(home, /const featured = GAMES\.filter/);
+
+  const finalView = read('views/final.js');
+  assert.ok(countOf(finalView, /\$\{FINAL_EXAM_COUNT\}/g) >= 4, 'final view must use FINAL_EXAM_COUNT in every count site');
+  assert.ok(countOf(finalView, /\$\{UNITS\.length\}/g) >= 3, 'final view must use UNITS.length in every count site');
+
+  const gamesView = read('views/games.js');
+  assert.ok(countOf(gamesView, /GAMES\.length/g) >= 4, 'games hub must use GAMES.length in every count site');
+  assert.ok(countOf(gamesView, /UNITS\.length/g) >= 2, 'games hub must use UNITS.length in every count site');
+
+  const unitPage = read('views/unit-page.js');
+  assert.match(unitPage, /\$\{games\.length\} game/);
+  assert.match(unitPage, /All \$\{GAMES\.length\} games/);
+  assert.match(unitPage, /of \$\{pad\(UNITS\.length\)\}/);
+
+  const main = read('main.js');
+  assert.match(main, /nav-count">\$\{GAMES\.length\}/);
+
+  assert.match(read('views/units/unit5.js'), /All \$\{EM_BANDS\.length\} regions/);
+  assert.match(read('views/units/unit5.js'), /\$\{VISIBLE\.length\} named regions/);
+  assert.match(read('views/units/unit7.js'), /The \$\{FAMILY_COUNT\} families/);
+  assert.ok(read('views/units/unit7.js').includes('PERIOD_COUNTS['), 'period rows must use ELEMENTS counts');
+  assert.match(read('views/units/unit6.js'), /PREFIXES\.length/);
+  assert.match(read('views/reference.js'), /PREFIXES\.length/);
+  assert.match(read('data/units.js'), /PREFIXES\.length/);
+
+  const prefixGame = read('games/prefix.js');
+  assert.match(prefixGame, /\$\{totalPairs\} pairs/);
+  assert.match(prefixGame, /\$\{prefixNames\}/);
+  assert.match(read('data/banks.js'), /PREFIXES\.map/);
+  assert.doesNotMatch(prefixGame, /Mono, di, tri, tetra, penta, hexa, hepta, octa, nona, deca/);
+});
+
+console.log(`\nContent checks passed: ${checks} suites.`);
