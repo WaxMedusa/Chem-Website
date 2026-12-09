@@ -1,0 +1,12 @@
+{
+  "name": "chem-final",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A visual chemistry final review with a full set of study games.",
+  "scripts": {
+    "start": "python3 -m http.server 3000 --bind 0.0.0.0",
+    "serve": "python3 -m http.server 3000 --bind 0.0.0.0",
+    "test": "node tests/content.test.mjs"
+  }
+}

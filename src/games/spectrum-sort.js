@@ -1,0 +1,140 @@
+import { VISIBLE, EM_ORDER_LONG_TO_SHORT, bandFor } from '../data/spectrum.js';
+import { shuffle } from '../lib/dom.js';
+import { showResults } from '../lib/results.js';
+
+const ROUNDS = [
+  {
+    prompt: 'Order the EM bands from lowest to highest frequency.',
+    hint: 'Lowest frequency = longest wavelength. Start at the radio end.',
+    order: EM_ORDER_LONG_TO_SHORT,
+    items: EM_ORDER_LONG_TO_SHORT.map((key) => {
+      const band = bandFor(key);
+      return { key, label: band.label, meta: band.short, color: band.key === 'visible' ? 'linear-gradient(90deg,#7c3aed,#16a34a,#dc2626)' : band.color };
+    }),
+    answerLine: 'radio → microwave → infrared → visible → UV → X-ray → gamma',
+  },
+  {
+    prompt: 'Order the visible colors from longest to shortest wavelength.',
+    hint: 'Red is about 700 nm; violet is about 400 nm.',
+    order: VISIBLE.map((v) => v.name),
+    items: VISIBLE.map((v) => ({ key: v.name, label: v.name, meta: v.range, color: v.hex })),
+    answerLine: 'red → orange → yellow → green → blue → violet',
+  },
+];
+
+export function mountSpectrumSort(root) {
+  let roundIndex = 0;
+  let placed = [];
+  let pool = [];
+  let mistakes = 0;
+  let roundDone = false;
+
+  const startRound = () => {
+    roundDone = false;
+    placed = [];
+    pool = shuffle(ROUNDS[roundIndex].items);
+    render();
+  };
+
+  const render = () => {
+    const round = ROUNDS[roundIndex];
+    const placedKeys = new Set(placed);
+    pool = pool.filter((item) => !placedKeys.has(item.key));
+
+    root.innerHTML = `
+      <div class="quiz" data-accent="violet">
+        <div class="quiz-hud">
+          <span class="hud-left">Ordering ${roundIndex + 1} of ${ROUNDS.length}</span>
+          <span class="hud-right"><span class="hud-score">${mistakes} mistake${mistakes === 1 ? '' : 's'}</span></span>
+        </div>
+        <div class="quiz-bar"><i style="width:${(placed.length / round.order.length) * 100}%"></i></div>
+        <div class="qcard">
+          <div class="q-eyebrow">Spectrum Sort</div>
+          <h2 class="q-prompt">${round.prompt}</h2>
+          <p class="q-hintline" style="margin-top:8px">${round.hint}</p>
+
+          <div class="order-slots" style="margin-top:20px" aria-label="Your order">
+            ${round.order.map((key, i) => {
+              const item = placed[i] ? round.items.find((x) => x.key === placed[i]) : null;
+              return item
+                ? `<span class="order-slot"><span class="n">${i + 1}</span><i style="width:8px;height:8px;border-radius:50%;background:${item.color};display:inline-block"></i>${item.label}</span>`
+                : `<span class="order-slot empty"><span class="n">${i + 1}</span> next</span>`;
+            }).join('')}
+          </div>
+
+          <div class="order-pool">
+            ${pool.map((item) => `
+              <button class="order-chip" type="button" data-key="${item.key}">
+                <i style="width:8px;height:8px;border-radius:50%;background:${item.color};display:inline-block;margin-right:7px"></i>${item.label}
+              </button>`).join('') || '<span class="q-hintline">All placed.</span>'}
+          </div>
+
+          <div class="order-progress">
+            <span>${placed.length} / ${round.order.length} placed</span>
+            <span id="ss-mistakes">${mistakes} mistake${mistakes === 1 ? '' : 's'}</span>
+          </div>
+
+          <div class="q-feedback-slot">
+            ${roundDone ? `
+              <div class="q-feedback">
+                <div class="fb-head">Round complete</div>
+                <div class="fb-body">${round.answerLine}</div>
+              </div>` : ''}
+          </div>
+
+          ${roundDone ? `<div class="q-actions"><button class="btn btn-primary btn-arrow" type="button" id="ss-next">${roundIndex === ROUNDS.length - 1 ? 'See results' : 'Next ordering'}</button></div>` : ''}
+        </div>
+      </div>`;
+
+    root.querySelectorAll('.order-chip').forEach((chip) => {
+      chip.addEventListener('click', () => pick(chip));
+    });
+
+    root.querySelector('#ss-next')?.addEventListener('click', () => {
+      if (roundIndex === ROUNDS.length - 1) finish();
+      else {
+        roundIndex += 1;
+        startRound();
+      }
+    });
+  };
+
+  const pick = (chip) => {
+    if (roundDone) return;
+    const round = ROUNDS[roundIndex];
+    const expected = round.order[placed.length];
+    if (chip.dataset.key === expected) {
+      placed.push(chip.dataset.key);
+      if (placed.length === round.order.length) roundDone = true;
+      render();
+    } else {
+      mistakes += 1;
+      chip.classList.add('wrong');
+      setTimeout(() => chip.classList.remove('wrong'), 400);
+      const counter = root.querySelector('#ss-mistakes');
+      if (counter) counter.textContent = `${mistakes} mistake${mistakes === 1 ? '' : 's'}`;
+      const hud = root.querySelector('.hud-score');
+      if (hud) hud.textContent = `${mistakes} mistake${mistakes === 1 ? '' : 's'}`;
+    }
+  };
+
+  const finish = () => {
+    const pct = Math.max(0, 100 - mistakes * 8);
+    showResults({
+      mount: root,
+      gameId: 'spectrum',
+      pct,
+      stats: [
+        { n: `${mistakes}`, l: 'mistakes' },
+        { n: `${ROUNDS.length}`, l: 'orderings' },
+      ],
+      onRetry: () => {
+        roundIndex = 0;
+        mistakes = 0;
+        mountSpectrumSort(root);
+      },
+    });
+  };
+
+  startRound();
+}
