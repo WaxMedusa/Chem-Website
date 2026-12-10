@@ -56,6 +56,8 @@ function numeric({ unit, prompt, value, tolerance, unitLabel, solution, explain,
 }
 
 const autoTol = (value, pct = 0.04) => Math.max(Math.abs(value) * pct, 1e-30);
+/** Give every maker a stable concept id so a run can require distinct templates. */
+const tagMakers = (prefix, makers, concepts = []) => makers.map((make, index) => () => ({ ...make(), concept: `${prefix}:${concepts[index] ?? index}` }));
 const photonVisual = (nm) => `
   <div class="photon" style="--photon:${wavelengthToCss(nm)}">
     <span class="ring"></span><span class="ring"></span><span class="core"></span>
@@ -65,7 +67,7 @@ const photonVisual = (nm) => `
 
 /* ------------------------------------------------------------------ unit 1 */
 
-const thermalNormal = [
+const thermalNormal = tagMakers('thermal-normal', [
   () => {
     const c = randomInt(-140, 460);
     const value = c + 273.15;
@@ -94,9 +96,165 @@ const thermalNormal = [
       hint: 'Celsius = Kelvin − 273.15',
     });
   },
-];
+  () => {
+    const start = randomInt(-40, 120);
+    const rise = randomInt(5, 90);
+    return numeric({
+      unit: U[1],
+      prompt: `A sample is warmed from <span class="mono">${start} °C</span> to <span class="mono">${start + rise} °C</span>. What is the change in temperature in kelvin?`,
+      value: rise,
+      tolerance: 0.01,
+      unitLabel: 'K',
+      solution: `${rise} K`,
+      explain: `A change of 1 °C is the same size as a change of 1 K. ΔT = ${start + rise} − ${start} = ${rise} °C, so ΔT = ${rise} K. You do not add 273.15 to a temperature change.`,
+      hint: 'Temperature changes are the same size in °C and K.',
+    });
+  },
+  () => {
+    const startK = randomInt(250, 500);
+    const dropK = randomInt(10, 120);
+    return numeric({
+      unit: U[1],
+      prompt: `A gas cools from <span class="mono">${startK} K</span> to <span class="mono">${startK - dropK} K</span>. What is the change in temperature in degrees Celsius?`,
+      value: dropK,
+      tolerance: 0.01,
+      unitLabel: '°C',
+      solution: `${dropK} °C`,
+      explain: `A change of 1 K equals a change of 1 °C. ΔT = ${startK} − ${startK - dropK} = ${dropK} K = ${dropK} °C.`,
+      hint: 'The size of a kelvin and a Celsius degree is the same.',
+    });
+  },
+  () => {
+    const c = randomInt(-30, 60);
+    const k = randomInt(250, 380);
+    const celsiusWarm = c + 273.15 > k;
+    return choice({
+      unit: U[1],
+      prompt: `Which is warmer: <span class="mono">${c} °C</span> or <span class="mono">${k} K</span>?`,
+      correct: celsiusWarm ? `${c} °C` : `${k} K`,
+      wrong: [celsiusWarm ? `${k} K` : `${c} °C`, 'They are the same temperature', 'You cannot compare °C and K'],
+      explain: `Convert first: ${c} °C = ${(c + 273.15).toFixed(2)} K. Compare that with ${k} K, so ${celsiusWarm ? `${c} °C` : `${k} K`} is warmer.`,
+      hint: 'Convert both values into kelvin before you compare.',
+    });
+  },
+  () => {
+    const start = randomInt(-20, 40);
+    const rise = randomInt(5, 60);
+    const finalC = start + rise;
+    const value = Number((finalC + 273.15).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A sample starts at <span class="mono">${start} °C</span> and is heated by <span class="mono">${rise} °C</span>. What is its final temperature in kelvin?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: 'K',
+      solution: `${value} K`,
+      explain: `Final Celsius temperature = ${start} + ${rise} = ${finalC} °C. Then K = ${finalC} + 273.15 = ${value} K.`,
+      hint: 'Add the rise first, then convert the final temperature.',
+    });
+  },
+  () => {
+    const startK = randomInt(300, 600);
+    const drop = randomInt(10, 100);
+    const finalK = startK - drop;
+    const value = Number((finalK - 273.15).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A gas starts at <span class="mono">${startK} K</span> and cools by <span class="mono">${drop} K</span>. What is its final temperature in degrees Celsius?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: '°C',
+      solution: `${value} °C`,
+      explain: `Final kelvin temperature = ${startK} − ${drop} = ${finalK} K. Then °C = ${finalK} − 273.15 = ${value} °C.`,
+      hint: 'Subtract the drop first, then convert the final temperature.',
+    });
+  },
+  () => {
+    const finalK = randomInt(280, 500);
+    const rise = randomInt(5, 80);
+    const finalC = Number((finalK - 273.15).toFixed(2));
+    const value = Number((finalC - rise).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A sample is heated by <span class="mono">${rise} °C</span> and reaches <span class="mono">${finalK} K</span>. What was its starting temperature in degrees Celsius?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: '°C',
+      solution: `${value} °C`,
+      explain: `Convert the final temperature: ${finalK} − 273.15 = ${finalC} °C. Subtract the rise: ${finalC} − ${rise} = ${value} °C.`,
+      hint: 'Convert the final temperature to °C, then subtract the rise.',
+    });
+  },
+  () => {
+    const finalC = randomInt(-20, 60);
+    const drop = randomInt(5, 80);
+    const initialC = finalC + drop;
+    const value = Number((initialC + 273.15).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A gas cools by <span class="mono">${drop} °C</span> and ends at <span class="mono">${finalC} °C</span>. What was its starting temperature in kelvin?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: 'K',
+      solution: `${value} K`,
+      explain: `Starting Celsius temperature = ${finalC} + ${drop} = ${initialC} °C. Then K = ${initialC} + 273.15 = ${value} K.`,
+      hint: 'Add the drop back first, then convert to kelvin.',
+    });
+  },
+  () => {
+    const start = randomInt(-20, 50);
+    const drop = randomInt(10, 80);
+    const startK = Number((start + 273.15).toFixed(2));
+    const value = Number((startK - drop).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A sample starts at <span class="mono">${start} °C</span> and cools by <span class="mono">${drop} K</span>. What is its final temperature in kelvin?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: 'K',
+      solution: `${value} K`,
+      explain: `Convert the start: ${start} + 273.15 = ${startK} K. Subtract the drop: ${startK} − ${drop} = ${value} K.`,
+      hint: 'Convert the start to kelvin first, then subtract the kelvin drop.',
+    });
+  },
+  () => {
+    const startK = randomInt(250, 500);
+    const rise = randomInt(10, 80);
+    const value = Number((startK + rise - 273.15).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A gas starts at <span class="mono">${startK} K</span> and warms by <span class="mono">${rise} °C</span>. What is its final temperature in degrees Celsius?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: '°C',
+      solution: `${value} °C`,
+      explain: `A change of ${rise} °C is a change of ${rise} K, so the final kelvin temperature is ${startK} + ${rise} = ${startK + rise} K. Then °C = ${startK + rise} − 273.15 = ${value} °C.`,
+      hint: 'The Celsius rise and the kelvin rise have the same size.',
+    });
+  },
+  () => {
+    const c = randomInt(-50, 100);
+    const k = randomInt(200, 500);
+    const value = Number(Math.abs(c + 273.15 - k).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `One thermometer reads <span class="mono">${c} °C</span> and another reads <span class="mono">${k} K</span>. What is the difference between the two temperatures in kelvin?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: 'K',
+      solution: `${value} K`,
+      explain: `Convert the Celsius reading: ${c} °C = ${(c + 273.15).toFixed(2)} K. Difference = |${(c + 273.15).toFixed(2)} − ${k}| = ${value} K.`,
+      hint: 'Convert the Celsius reading to kelvin, then subtract.',
+    });
+  },
+], [
+  'c-to-k', 'k-to-c', 'warming-range', 'cooling-range', 'compare-warmer',
+  'final-k-from-c-rise', 'final-c-from-k-drop', 'initial-c-from-final-k-rise',
+  'initial-k-from-final-c-drop', 'final-k-from-c-drop', 'final-c-from-k-rise',
+  'difference-c-k',
+]);
 
-const thermalHard = [
+const thermalHard = tagMakers('thermal-hard', [
   () => {
     const c = Number((randomInt(-1500, 5000) / 10).toFixed(1));
     const value = Number((c + 273.15).toFixed(2));
@@ -166,7 +324,153 @@ const thermalHard = [
       hint: 'Convert both values into kelvin before you compare.',
     });
   },
-];
+  () => {
+    const finalK = Number((randomInt(2800, 5000) / 10).toFixed(1));
+    const rise = Number((randomInt(50, 800) / 10).toFixed(1));
+    const finalC = Number((finalK - 273.15).toFixed(2));
+    const value = Number((finalC - rise).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A sample is heated by <span class="mono">${rise} °C</span> and reaches <span class="mono">${finalK} K</span>. What was its starting temperature in degrees Celsius?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: '°C',
+      solution: `${value} °C`,
+      explain: `Convert the final temperature: ${finalK} − 273.15 = ${finalC} °C. Subtract the rise: ${finalC} − ${rise} = ${value} °C.`,
+      hint: 'Convert first, then subtract the Celsius rise.',
+    });
+  },
+  () => {
+    const finalC = Number((randomInt(-200, 600) / 10).toFixed(1));
+    const drop = Number((randomInt(50, 800) / 10).toFixed(1));
+    const initialC = Number((finalC + drop).toFixed(1));
+    const value = Number((initialC + 273.15).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A gas cools by <span class="mono">${drop} °C</span> and ends at <span class="mono">${finalC} °C</span>. What was its starting temperature in kelvin?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: 'K',
+      solution: `${value} K`,
+      explain: `Starting Celsius temperature = ${finalC} + ${drop} = ${initialC} °C. Then K = ${initialC} + 273.15 = ${value} K.`,
+      hint: 'Add the drop back first, then convert to kelvin.',
+    });
+  },
+  () => {
+    const start = Number((randomInt(-200, 600) / 10).toFixed(1));
+    const drop = Number((randomInt(100, 800) / 10).toFixed(1));
+    const startK = Number((start + 273.15).toFixed(2));
+    const value = Number((startK - drop).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A sample starts at <span class="mono">${start} °C</span> and cools by <span class="mono">${drop} K</span>. What is its final temperature in kelvin?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: 'K',
+      solution: `${value} K`,
+      explain: `Convert the start: ${start} + 273.15 = ${startK} K. Subtract the drop: ${startK} − ${drop} = ${value} K.`,
+      hint: 'Convert the start to kelvin, then subtract the kelvin drop.',
+    });
+  },
+  () => {
+    const startK = Number((randomInt(2500, 6000) / 10).toFixed(1));
+    const rise = Number((randomInt(50, 800) / 10).toFixed(1));
+    const finalK = Number((startK + rise).toFixed(2));
+    const value = Number((finalK - 273.15).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A gas starts at <span class="mono">${startK} K</span> and warms by <span class="mono">${rise} °C</span>. What is its final temperature in degrees Celsius?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: '°C',
+      solution: `${value} °C`,
+      explain: `A ${rise} °C rise is a ${rise} K rise. Final kelvin = ${startK} + ${rise} = ${finalK} K. Then °C = ${finalK} − 273.15 = ${value} °C.`,
+      hint: 'Add the rise in kelvin, then convert.',
+    });
+  },
+  () => {
+    const start = Number((randomInt(-200, 600) / 10).toFixed(1));
+    const rise = Number((randomInt(50, 800) / 10).toFixed(1));
+    const finalC = Number((start + rise).toFixed(1));
+    const value = Number((finalC + 273.15).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A sample starts at <span class="mono">${start} °C</span> and is heated by <span class="mono">${rise} °C</span>. What is its final temperature in kelvin?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: 'K',
+      solution: `${value.toFixed(2)} K`,
+      explain: `First find the final Celsius temperature: ${start} + ${rise} = ${finalC} °C. Then K = ${finalC} + 273.15 = ${value.toFixed(2)} K.`,
+      hint: 'Add the rise first, then convert the final temperature.',
+    });
+  },
+  () => {
+    const startK = Number((randomInt(3000, 6000) / 10).toFixed(1));
+    const drop = Number((randomInt(20, 1200) / 10).toFixed(1));
+    const finalK = Number((startK - drop).toFixed(1));
+    const value = Number((finalK - 273.15).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A gas starts at <span class="mono">${startK} K</span> and cools by <span class="mono">${drop} K</span>. What is its final temperature in degrees Celsius?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: '°C',
+      solution: `${value.toFixed(2)} °C`,
+      explain: `First find the final kelvin temperature: ${startK} − ${drop} = ${finalK} K. Then °C = ${finalK} − 273.15 = ${value.toFixed(2)} °C.`,
+      hint: 'Subtract the drop first, then convert the final temperature.',
+    });
+  },
+  () => {
+    const c = Number((randomInt(-500, 1000) / 10).toFixed(1));
+    const k = Number((randomInt(2000, 5000) / 10).toFixed(1));
+    const value = Number(Math.abs(c + 273.15 - k).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `One thermometer reads <span class="mono">${c} °C</span> and another reads <span class="mono">${k} K</span>. What is the difference between the two temperatures in kelvin?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: 'K',
+      solution: `${value} K`,
+      explain: `Convert the Celsius reading: ${c} °C = ${(c + 273.15).toFixed(2)} K. Difference = |${(c + 273.15).toFixed(2)} − ${k}| = ${value} K.`,
+      hint: 'Convert the Celsius reading to kelvin, then subtract.',
+    });
+  },
+  () => {
+    const start = Number((randomInt(-200, 600) / 10).toFixed(1));
+    const rise = Number((randomInt(50, 800) / 10).toFixed(1));
+    const value = Number((start + rise).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A sample starts at <span class="mono">${start} °C</span> and warms by <span class="mono">${rise} K</span>. What is its final temperature in degrees Celsius?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: '°C',
+      solution: `${value} °C`,
+      explain: `A ${rise} K rise is a ${rise} °C rise, so the final temperature is ${start} + ${rise} = ${value} °C. The 273.15 offset is not needed for a change.`,
+      hint: 'A kelvin change and a Celsius change have the same size.',
+    });
+  },
+  () => {
+    const startK = Number((randomInt(3000, 6000) / 10).toFixed(1));
+    const drop = Number((randomInt(50, 800) / 10).toFixed(1));
+    const value = Number((startK - drop).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A gas starts at <span class="mono">${startK} K</span> and cools by <span class="mono">${drop} °C</span>. What is its final temperature in kelvin?`,
+      value,
+      tolerance: 0.05,
+      unitLabel: 'K',
+      solution: `${value} K`,
+      explain: `A ${drop} °C fall is a ${drop} K fall, so the final temperature is ${startK} − ${drop} = ${value} K. The offset is not needed for a change.`,
+      hint: 'A Celsius change and a kelvin change have the same size.',
+    });
+  },
+], [
+  'c-to-k', 'k-to-c', 'warming-range', 'cooling-range', 'compare-warmer',
+  'initial-c-from-final-k-rise', 'initial-k-from-final-c-drop', 'final-k-from-c-drop',
+  'final-c-from-k-rise', 'final-k-from-c-rise', 'final-c-from-k-drop', 'difference-c-k',
+  'final-c-from-c-rise-k', 'final-k-from-k-drop-c',
+]);
 
 export function thermalQuestions(count = 10, difficulty = 'normal') {
   const hard = difficulty === 'hard';
@@ -174,7 +478,7 @@ export function thermalQuestions(count = 10, difficulty = 'normal') {
   return drawUnique(hard ? 'thermal:hard' : 'thermal', count, () => pick(makers)());
 }
 
-const massNormal = [
+const massNormal = tagMakers('mass-normal', [
   () => {
     const total = randomInt(24, 78);
     const solid = randomInt(5, total - 8);
@@ -245,9 +549,87 @@ const massNormal = [
       explain: `Mass is conserved: mercury = ${total}.0 − ${oxygen}.0 = ${total - oxygen}.0 g.`,
     });
   },
-];
+  () => {
+    const sample = randomInt(40, 120);
+    const solid = randomInt(10, sample - 10);
+    const gas = sample - solid;
+    return numeric({
+      unit: U[1],
+      prompt: `A <span class="mono">${sample}.0 g</span> sample of calcium carbonate is heated. It decomposes into <span class="mono">${solid}.0 g</span> of calcium oxide and carbon dioxide. What mass of carbon dioxide forms?`,
+      value: gas,
+      tolerance: 0.15,
+      unitLabel: 'g',
+      solution: `${gas}.0 g`,
+      explain: `Mass is conserved: CO₂ = ${sample}.0 − ${solid}.0 = ${gas}.0 g. CaCO₃ → CaO + CO₂.`,
+      hint: 'The gas is the mass that is not in the solid product.',
+    });
+  },
+  () => {
+    const iron = randomInt(10, 50);
+    const oxygen = randomInt(3, 20);
+    const rust = iron + oxygen;
+    return numeric({
+      unit: U[1],
+      prompt: `When <span class="mono">${iron}.0 g</span> of iron rusts completely, it forms <span class="mono">${rust}.0 g</span> of rust. What mass of oxygen joined the iron?`,
+      value: oxygen,
+      tolerance: 0.15,
+      unitLabel: 'g',
+      solution: `${oxygen}.0 g`,
+      explain: `The rust is iron plus oxygen. Oxygen = ${rust}.0 − ${iron}.0 = ${oxygen}.0 g.`,
+      hint: 'The gain in mass is the oxygen that joined.',
+    });
+  },
+  () => {
+    const carbon = randomInt(1, 8) * 12;
+    const oxygen = (carbon * 8) / 3;
+    const product = carbon + oxygen;
+    return numeric({
+      unit: U[1],
+      prompt: `<span class="mono">${carbon}.0 g</span> of carbon burns completely in <span class="mono">${oxygen}.0 g</span> of oxygen to form carbon dioxide only. What mass of carbon dioxide forms?`,
+      value: product,
+      tolerance: 0.15,
+      unitLabel: 'g',
+      solution: `${product}.0 g`,
+      explain: `C + O₂ → CO₂. The masses follow 12 : 32 : 44, so ${carbon}.0 + ${oxygen}.0 = ${product}.0 g.`,
+      hint: 'All the carbon and oxygen end up in the carbon dioxide.',
+    });
+  },
+  () => {
+    const silver = randomInt(30, 80);
+    const chloride = randomInt(20, 60);
+    const precipitate = randomInt(10, Math.min(silver + chloride - 10, 60));
+    const solution = silver + chloride - precipitate;
+    return numeric({
+      unit: U[1],
+      prompt: `<span class="mono">${silver}.0 g</span> of silver nitrate solution reacts with <span class="mono">${chloride}.0 g</span> of sodium chloride solution. The precipitate has a mass of <span class="mono">${precipitate}.0 g</span>. What is the mass of the remaining solution?`,
+      value: solution,
+      tolerance: 0.15,
+      unitLabel: 'g',
+      solution: `${solution}.0 g`,
+      explain: `Total mass = ${silver}.0 + ${chloride}.0 = ${silver + chloride}.0 g. The remaining solution = ${silver + chloride}.0 − ${precipitate}.0 = ${solution}.0 g.`,
+      hint: 'Add the two solutions, then subtract the precipitate.',
+    });
+  },
+  () => {
+    const total = randomInt(20, 60);
+    const solid = randomInt(5, total - 5);
+    const gas = total - solid;
+    return choice({
+      unit: U[1],
+      prompt: `A <span class="mono">${total}.0 g</span> sample decomposes into <span class="mono">${solid}.0 g</span> of solid and a gas. Which mass of gas is possible?`,
+      correct: `${gas}.0 g`,
+      wrong: ['0.0 g', `${total}.0 g`, `${total + gas}.0 g`],
+      explain: `Mass is conserved: ${total}.0 g in = ${solid}.0 g solid + gas, so the gas must be ${gas}.0 g.`,
+      hint: 'The products must add up to the starting mass.',
+    });
+  },
+], [
+  'decomposition-gas', 'hydrogen-combustion', 'magnesium-combustion', 'vessel-gas',
+  'mercury-oxide', 'carbonate', 'rust', 'carbon-combustion', 'precipitate-solution',
+  'conservation-choice',
+]);
 
-const massHard = [
+const massHard = tagMakers('mass-hard', [
   () => {
     const solid = Number((randomInt(60, 300) / 10).toFixed(1));
     const liquid = Number((randomInt(20, 150) / 10).toFixed(1));
@@ -326,7 +708,118 @@ const massHard = [
       hint: 'The flask is open at the top, but mass is still conserved.',
     });
   },
-];
+  () => {
+    const sample = Number((randomInt(600, 1500) / 10).toFixed(1));
+    const solid = Number((sample - randomInt(100, 500) / 10).toFixed(1));
+    const gas = Number((sample - solid).toFixed(1));
+    return numeric({
+      unit: U[1],
+      prompt: `A <span class="mono">${sample} g</span> sample of calcium carbonate is heated. It leaves <span class="mono">${solid} g</span> of calcium oxide and carbon dioxide. What mass of carbon dioxide forms?`,
+      value: gas,
+      tolerance: 0.06,
+      unitLabel: 'g',
+      solution: `${gas} g`,
+      explain: `CaCO₃ → CaO + CO₂. Carbon dioxide = ${sample} − ${solid} = ${gas} g.`,
+      hint: 'The missing mass left as a gas.',
+    });
+  },
+  () => {
+    const iron = Number((randomInt(100, 600) / 10).toFixed(1));
+    const oxygen = Number((randomInt(30, 200) / 10).toFixed(1));
+    const rust = Number((iron + oxygen).toFixed(1));
+    return numeric({
+      unit: U[1],
+      prompt: `When <span class="mono">${iron} g</span> of iron rusts completely, it forms <span class="mono">${rust} g</span> of rust. What mass of oxygen joined the iron?`,
+      value: oxygen,
+      tolerance: 0.06,
+      unitLabel: 'g',
+      solution: `${oxygen} g`,
+      explain: `Rust is iron plus oxygen. Oxygen = ${rust} − ${iron} = ${oxygen} g.`,
+      hint: 'The mass gained is the oxygen that joined.',
+    });
+  },
+  () => {
+    const carbon = randomInt(2, 12) * 12;
+    const oxygen = (carbon * 8) / 3;
+    const product = carbon + oxygen;
+    return numeric({
+      unit: U[1],
+      prompt: `<span class="mono">${carbon} g</span> of carbon burns completely in <span class="mono">${oxygen} g</span> of oxygen to form carbon dioxide only. What mass of carbon dioxide forms?`,
+      value: product,
+      tolerance: 0.06,
+      unitLabel: 'g',
+      solution: `${product} g`,
+      explain: `C + O₂ → CO₂ follows 12 : 32 : 44 by mass. ${carbon} g C plus ${oxygen} g O₂ makes ${product} g CO₂.`,
+      hint: 'Add the two reacting masses.',
+    });
+  },
+  () => {
+    const silver = Number((randomInt(300, 800) / 10).toFixed(1));
+    const chloride = Number((randomInt(200, 600) / 10).toFixed(1));
+    const precipitate = Number((randomInt(100, 600) / 10).toFixed(1));
+    const solution = Number((silver + chloride - precipitate).toFixed(1));
+    return numeric({
+      unit: U[1],
+      prompt: `<span class="mono">${silver} g</span> of silver nitrate solution reacts with <span class="mono">${chloride} g</span> of sodium chloride solution. The precipitate has a mass of <span class="mono">${precipitate} g</span>. What is the mass of the remaining solution?`,
+      value: solution,
+      tolerance: 0.06,
+      unitLabel: 'g',
+      solution: `${solution} g`,
+      explain: `Total mass = ${silver} + ${chloride} = ${Number((silver + chloride).toFixed(1))} g. Remaining solution = ${Number((silver + chloride).toFixed(1))} − ${precipitate} = ${solution} g.`,
+      hint: 'The precipitate leaves the solution, so subtract it.',
+    });
+  },
+  () => {
+    const sample = Number((randomInt(500, 1200) / 10).toFixed(1));
+    const solid = Number((sample - randomInt(100, 400) / 10).toFixed(1));
+    const escaped = Number((sample - solid).toFixed(1));
+    return numeric({
+      unit: U[1],
+      prompt: `A <span class="mono">${sample} g</span> sample of sodium bicarbonate is heated. It leaves <span class="mono">${solid} g</span> of sodium carbonate. Carbon dioxide and water escape. What total mass of gas and water escaped?`,
+      value: escaped,
+      tolerance: 0.06,
+      unitLabel: 'g',
+      solution: `${escaped} g`,
+      explain: `Mass is conserved: escaped mass = ${sample} − ${solid} = ${escaped} g.`,
+      hint: 'The missing mass is the gas and water that left.',
+    });
+  },
+  () => {
+    const oxygen = pick([2.0, 4.0, 6.0, 8.0]);
+    const metal = Number((oxygen * 1.5).toFixed(1));
+    const oxide = Number((metal + oxygen).toFixed(1));
+    return numeric({
+      unit: U[1],
+      prompt: `When magnesium burns in oxygen, <span class="mono">${oxygen} g</span> of oxygen reacts to make <span class="mono">${oxide} g</span> of magnesium oxide. What mass of magnesium reacted?`,
+      value: metal,
+      tolerance: 0.06,
+      unitLabel: 'g',
+      solution: `${metal} g`,
+      explain: `2 Mg + O₂ → 2 MgO follows 3 : 2 : 5 by mass. Magnesium = ${oxide} − ${oxygen} = ${metal} g.`,
+      hint: 'The metal is the product minus the oxygen.',
+    });
+  },
+  () => {
+    const sample = randomInt(5, 12) * 10;
+    const percent = randomInt(10, 40);
+    const gas = Number(((sample * percent) / 100).toFixed(1));
+    const value = Number(((gas / sample) * 100).toFixed(1));
+    return numeric({
+      unit: U[1],
+      prompt: `A <span class="mono">${sample} g</span> sample loses <span class="mono">${gas} g</span> of gas on heating. What percentage of the original mass was gas?`,
+      value,
+      tolerance: 0.2,
+      unitLabel: '%',
+      solution: `${value}%`,
+      explain: `Percentage = (${gas} ÷ ${sample}) × 100 = ${value}%.`,
+      hint: 'Divide the gas mass by the starting mass, then multiply by 100.',
+    });
+  },
+], [
+  'three-product', 'magnesium-combustion', 'hydrate', 'methane-combustion',
+  'vessel-carbonate', 'carbonate', 'rust', 'carbon-combustion', 'precipitate-solution',
+  'baking-soda', 'reverse-magnesium', 'percent-gas',
+]);
 
 export function massQuestions(count = 8, difficulty = 'normal') {
   const hard = difficulty === 'hard';
@@ -349,7 +842,7 @@ const MATERIALS = [
   { name: 'magnesium', d: 1.74 },
 ];
 
-const densityNormal = [
+const densityNormal = tagMakers('density-normal', [
   () => {
     const mat = pick(MATERIALS);
     const v = randomInt(5, 42);
@@ -397,9 +890,128 @@ const densityNormal = [
       hint: 'V = m / d',
     });
   },
-];
+  () => {
+    const mat = pick(MATERIALS);
+    const v = randomInt(5, 40);
+    const m = Number((mat.d * v).toFixed(1));
+    const actual = Number((m / v).toFixed(2));
+    const others = shuffle(MATERIALS.filter((x) => x.name !== mat.name)).slice(0, 3);
+    return choice({
+      unit: U[1],
+      prompt: `A metal block has a mass of <span class="mono">${m} g</span> and a volume of <span class="mono">${v} cm³</span>. Which metal is it most likely to be?`,
+      correct: mat.name,
+      wrong: others.map((x) => x.name),
+      explain: `d = m / V = ${m} ÷ ${v} ≈ ${actual} g/cm³, which matches ${mat.name} (${mat.d} g/cm³).`,
+      hint: 'Calculate the density, then compare it with the metals.',
+    });
+  },
+  () => {
+    const mat = pick(MATERIALS);
+    const a = randomInt(2, 8);
+    const b = randomInt(2, 8);
+    const c = randomInt(2, 8);
+    const volume = a * b * c;
+    const m = Number((mat.d * volume).toFixed(1));
+    const actual = Number((m / volume).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A rectangular block of ${mat.name} measures <span class="mono">${a} cm × ${b} cm × ${c} cm</span>. Its mass is <span class="mono">${m} g</span>. What is its density?`,
+      value: actual,
+      tolerance: autoTol(actual, 0.025),
+      unitLabel: 'g/cm³',
+      solution: `${actual} g/cm³`,
+      explain: `Volume = ${a} × ${b} × ${c} = ${volume} cm³. d = ${m} ÷ ${volume} ≈ ${actual} g/cm³.`,
+      hint: 'Find the volume of the block first.',
+    });
+  },
+  () => {
+    const mat = pick(MATERIALS);
+    const v1 = randomInt(20, 50);
+    const v2 = v1 + randomInt(5, 30);
+    const volume = v2 - v1;
+    const m = Number((mat.d * volume).toFixed(1));
+    const actual = Number((m / volume).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `A metal sample has a mass of <span class="mono">${m} g</span>. It is lowered into a graduated cylinder and the water level rises from <span class="mono">${v1} mL</span> to <span class="mono">${v2} mL</span>. What is its density?`,
+      value: actual,
+      tolerance: autoTol(actual, 0.025),
+      unitLabel: 'g/cm³',
+      solution: `${actual} g/cm³`,
+      explain: `The sample displaces ${v2} − ${v1} = ${volume} mL, so V = ${volume} cm³. d = ${m} ÷ ${volume} ≈ ${actual} g/cm³.`,
+      hint: 'The water level rise is the volume of the metal.',
+    });
+  },
+  () => {
+    const a = pick(MATERIALS);
+    const b = pick(MATERIALS.filter((x) => x.name !== a.name));
+    const va = randomInt(10, 40);
+    const vb = randomInt(10, 40);
+    const ma = Number((a.d * va).toFixed(1));
+    const mb = Number((b.d * vb).toFixed(1));
+    const da = ma / va;
+    const db = mb / vb;
+    const aDenser = da > db;
+    return choice({
+      unit: U[1],
+      prompt: `Block A has a mass of <span class="mono">${ma} g</span> and a volume of <span class="mono">${va} cm³</span>. Block B has a mass of <span class="mono">${mb} g</span> and a volume of <span class="mono">${vb} cm³</span>. Which block has the greater density?`,
+      correct: aDenser ? 'Block A' : 'Block B',
+      wrong: [aDenser ? 'Block B' : 'Block A', 'They have the same density', 'You cannot compare them without the material names'],
+      explain: `dA = ${ma} ÷ ${va} ≈ ${da.toFixed(2)} g/cm³ and dB = ${mb} ÷ ${vb} ≈ ${db.toFixed(2)} g/cm³, so ${aDenser ? 'Block A' : 'Block B'} is denser.`,
+      hint: 'Calculate each density, then compare them.',
+    });
+  },
+  () => {
+    const floats = Math.random() < 0.5;
+    const d = floats
+      ? Number((randomInt(40, 95) / 100).toFixed(2))
+      : Number((randomInt(120, 790) / 100).toFixed(2));
+    return choice({
+      unit: U[1],
+      prompt: `A block has a density of <span class="mono">${d} g/cm³</span>. Will it float in water? The density of water is <span class="mono">1.00 g/cm³</span>.`,
+      correct: floats ? 'Yes' : 'No',
+      wrong: [floats ? 'No' : 'Yes', 'Only if the block is hollow', 'Water density does not affect floating'],
+      explain: `An object floats when its density is less than the liquid's density. ${d} g/cm³ is ${floats ? 'less' : 'greater'} than 1.00 g/cm³, so it ${floats ? 'floats' : 'sinks'}.`,
+      hint: 'Compare the block density with 1.00 g/cm³.',
+    });
+  },
+  () => {
+    const a = pick(MATERIALS);
+    const b = pick(MATERIALS.filter((x) => x.name !== a.name));
+    const v = randomInt(5, 40);
+    const heavier = a.d > b.d ? a : b;
+    const lighter = a.d > b.d ? b : a;
+    return choice({
+      unit: U[1],
+      prompt: `Blocks of ${a.name} and ${b.name} both have a volume of <span class="mono">${v} cm³</span>. Which block has the greater mass?`,
+      correct: `The ${heavier.name} block`,
+      wrong: [`The ${lighter.name} block`, 'They have the same mass', 'It depends on the shape of the blocks'],
+      explain: `At equal volume, mass is proportional to density. ${heavier.name} has density ${heavier.d} g/cm³ and ${lighter.name} has ${lighter.d} g/cm³, so the ${heavier.name} block has more mass (about ${(heavier.d * v).toFixed(1)} g versus ${(lighter.d * v).toFixed(1)} g).`,
+      hint: 'At the same volume, the denser material has more mass.',
+    });
+  },
+  () => {
+    const v1 = randomInt(20, 60);
+    const rise = randomInt(5, 40);
+    const v2 = v1 + rise;
+    return numeric({
+      unit: U[1],
+      prompt: `A graduated cylinder reads <span class="mono">${v1} mL</span>. A metal sample is added and the level reads <span class="mono">${v2} mL</span>. What is the volume of the sample?`,
+      value: rise,
+      tolerance: 0.1,
+      unitLabel: 'cm³',
+      solution: `${rise} cm³`,
+      explain: `Volume by displacement = ${v2} − ${v1} = ${rise} mL = ${rise} cm³.`,
+      hint: 'Subtract the starting level from the final level.',
+    });
+  },
+], [
+  'density-from-mass-volume', 'mass-from-density-volume', 'volume-from-mass-density',
+  'identify-material', 'block-density', 'displacement-density', 'compare-blocks',
+  'float-check', 'equal-volume-mass', 'displacement-volume',
+]);
 
-const densityHard = [
+const densityHard = tagMakers('density-hard', [
   () => {
     const mat = pick(MATERIALS);
     const a = randomInt(2, 9);
@@ -439,19 +1051,18 @@ const densityHard = [
   },
   () => {
     const mat = pick(MATERIALS);
-    const a = randomInt(3, 8);
-    const b = randomInt(3, 8);
-    const c = randomInt(3, 8);
-    const m = Number((mat.d * a * b * c).toFixed(1));
+    const side = randomInt(2, 6);
+    const volume = side ** 3;
+    const m = Number((mat.d * volume).toFixed(1));
     return numeric({
       unit: U[1],
-      prompt: `A block measures <span class="mono">${a} cm × ${b} cm × ${c} cm</span> and has a mass of <span class="mono">${m} g</span>. What is its density?`,
-      value: Number((m / (a * b * c)).toFixed(3)),
-      tolerance: autoTol(m / (a * b * c), 0.025),
-      unitLabel: 'g/cm³',
-      solution: `${Number((m / (a * b * c)).toFixed(3))} g/cm³`,
-      explain: `V = ${a} × ${b} × ${c} = ${a * b * c} cm³. d = ${m} ÷ ${a * b * c} ≈ ${Number((m / (a * b * c)).toFixed(3))} g/cm³.`,
-      hint: 'd = m / (length × width × height)',
+      prompt: `A cube of ${mat.name} has a mass of <span class="mono">${m} g</span> and a density of <span class="mono">${mat.d} g/cm³</span>. What is the length of one side?`,
+      value: side,
+      tolerance: 0.01,
+      unitLabel: 'cm',
+      solution: `${side} cm`,
+      explain: `V = m / d = ${m} ÷ ${mat.d} = ${volume} cm³. A cube with volume ${volume} cm³ has a side of ${side} cm.`,
+      hint: 'Find the volume first, then take its cube root.',
     });
   },
   () => {
@@ -487,7 +1098,119 @@ const densityHard = [
       hint: 'Volume first, then mass.',
     });
   },
-];
+  () => {
+    const a = pick(MATERIALS);
+    const b = pick(MATERIALS.filter((x) => x.name !== a.name));
+    const va = Number((randomInt(80, 300) / 10).toFixed(1));
+    const vb = Number((randomInt(80, 300) / 10).toFixed(1));
+    const ma = Number((a.d * va).toFixed(1));
+    const mb = Number((b.d * vb).toFixed(1));
+    const da = ma / va;
+    const db = mb / vb;
+    const aDenser = da > db;
+    return choice({
+      unit: U[1],
+      prompt: `Block A has a mass of <span class="mono">${ma} g</span> and a volume of <span class="mono">${va} cm³</span>. Block B has a mass of <span class="mono">${mb} g</span> and a volume of <span class="mono">${vb} cm³</span>. Which block has the greater density?`,
+      correct: aDenser ? 'Block A' : 'Block B',
+      wrong: [aDenser ? 'Block B' : 'Block A', 'They have the same density', 'You cannot compare them without the material names'],
+      explain: `dA = ${ma} ÷ ${va} ≈ ${da.toFixed(2)} g/cm³ and dB = ${mb} ÷ ${vb} ≈ ${db.toFixed(2)} g/cm³, so ${aDenser ? 'Block A' : 'Block B'} is denser.`,
+      hint: 'Calculate each density, then compare them.',
+    });
+  },
+  () => {
+    const d = Number((randomInt(40, 95) / 100).toFixed(2));
+    return choice({
+      unit: U[1],
+      prompt: `A block has a density of <span class="mono">${d} g/cm³</span>. Will it float in water? The density of water is <span class="mono">1.00 g/cm³</span>.`,
+      correct: 'Yes',
+      wrong: ['No', 'Only if the block is hollow', 'Water density does not affect floating'],
+      explain: `An object floats when its density is less than the liquid's density. ${d} g/cm³ is less than 1.00 g/cm³, so it floats.`,
+      hint: 'Compare the block density with 1.00 g/cm³.',
+    });
+  },
+  () => {
+    const m1 = Number((randomInt(100, 500) / 10).toFixed(1));
+    const m2 = Number((randomInt(100, 500) / 10).toFixed(1));
+    const v1 = Number((randomInt(100, 400) / 10).toFixed(1));
+    const v2 = Number((randomInt(100, 400) / 10).toFixed(1));
+    const totalMass = Number((m1 + m2).toFixed(1));
+    const totalVolume = Number((v1 + v2).toFixed(1));
+    const value = Number((totalMass / totalVolume).toFixed(3));
+    return numeric({
+      unit: U[1],
+      prompt: `<span class="mono">${m1} g</span> of liquid A and <span class="mono">${m2} g</span> of liquid B are mixed. The total volume is <span class="mono">${totalVolume} cm³</span>. What is the density of the mixture?`,
+      value,
+      tolerance: autoTol(value, 0.025),
+      unitLabel: 'g/cm³',
+      solution: `${value} g/cm³`,
+      explain: `Total mass = ${m1} + ${m2} = ${totalMass} g. Density = ${totalMass} ÷ ${totalVolume} ≈ ${value} g/cm³.`,
+      hint: 'Add the masses, then divide by the total volume.',
+    });
+  },
+  () => {
+    const mat = pick(MATERIALS);
+    const m = Number((randomInt(200, 900) / 10).toFixed(1));
+    const value = Number((m / mat.d).toFixed(2));
+    return numeric({
+      unit: U[1],
+      prompt: `What volume does <span class="mono">${m} g</span> of ${mat.name} occupy? Its density is <span class="mono">${mat.d} g/cm³</span>.`,
+      value,
+      tolerance: autoTol(value, 0.025),
+      unitLabel: 'cm³',
+      solution: `${value} cm³`,
+      explain: `V = m / d = ${m} ÷ ${mat.d} ≈ ${value} cm³.`,
+      hint: 'Divide the mass by the density.',
+    });
+  },
+  () => {
+    const mat = pick(MATERIALS);
+    const v = Number((randomInt(50, 300) / 10).toFixed(1));
+    const m = Number((mat.d * v).toFixed(1));
+    return numeric({
+      unit: U[1],
+      prompt: `What is the mass of <span class="mono">${v} cm³</span> of ${mat.name}? Its density is <span class="mono">${mat.d} g/cm³</span>.`,
+      value: m,
+      tolerance: autoTol(m, 0.02),
+      unitLabel: 'g',
+      solution: `${m} g`,
+      explain: `m = d × V = ${mat.d} × ${v} ≈ ${m} g.`,
+      hint: 'Multiply the density by the volume.',
+    });
+  },
+  () => {
+    const m = Number((randomInt(200, 900) / 10).toFixed(1));
+    const v = Number((randomInt(100, 400) / 10).toFixed(1));
+    const value = Number((m / v).toFixed(3));
+    return numeric({
+      unit: U[1],
+      prompt: `A <span class="mono">${m} g</span> sample of liquid has a volume of <span class="mono">${v} mL</span>. What is its density in g/mL?`,
+      value,
+      tolerance: autoTol(value, 0.025),
+      unitLabel: 'g/mL',
+      solution: `${value} g/mL`,
+      explain: `d = m / V = ${m} ÷ ${v} ≈ ${value} g/mL.`,
+      hint: 'Use the same density formula with millilitres as the volume unit.',
+    });
+  },
+  () => {
+    const a = pick(MATERIALS);
+    const b = pick(MATERIALS.filter((x) => x.name !== a.name && Math.abs(x.d - a.d) > 0.5));
+    const denser = a.d > b.d ? a : b;
+    const other = a.d > b.d ? b : a;
+    return choice({
+      unit: U[1],
+      prompt: `Which material is denser: ${a.name} (${a.d} g/cm³) or ${b.name} (${b.d} g/cm³)?`,
+      correct: `${denser.name} (${denser.d} g/cm³)`,
+      wrong: [`${other.name} (${other.d} g/cm³)`, 'They are equally dense', 'It depends on the sample size'],
+      explain: `${denser.name} has the larger density, ${denser.d} g/cm³, compared with ${other.d} g/cm³ for ${other.name}.`,
+      hint: 'Compare the density values directly.',
+    });
+  },
+], [
+  'block-density', 'displacement-density', 'cube-side', 'identify-material',
+  'block-mass', 'compare-blocks', 'float-check', 'mixture-density',
+  'volume-from-mass', 'mass-from-volume', 'liquid-density', 'compare-materials',
+]);
 
 export function densityQuestions(count = 8, difficulty = 'normal') {
   const hard = difficulty === 'hard';
@@ -1699,7 +2422,7 @@ export function ionQuestions(count = 8, difficulty = 'normal') {
 
 const LASER_NM = [405, 450, 480, 532, 589, 633, 650, 680, 700, 780, 850];
 
-const photonNormal = [
+const photonNormal = tagMakers('photon-normal', [
   () => {
     const nm = pick(LASER_NM);
     const value = (H * C) / (nm * 1e-9);
@@ -1773,30 +2496,86 @@ const photonNormal = [
     });
   },
   () => {
-    const [mass, speed, obj] = pick([
-      [0.145, 40.0, 'baseball'],
-      [0.057, 25.0, 'golf ball'],
-      [70.0, 8.0, 'runner'],
-      [1000.0, 30.0, 'car'],
-      [0.0025, 320.0, 'bullet'],
-      [0.42, 12.0, 'basketball'],
-      [1200.0, 25.0, 'van'],
-    ]);
-    const value = H / (mass * speed);
+    const nm = pick(LASER_NM);
+    const count = pick([2, 3, 5, 10]);
+    const one = (H * C) / (nm * 1e-9);
+    const value = count * one;
     return numeric({
       unit: U[5],
-      prompt: `What is the de Broglie wavelength of a <span class="mono">${mass} kg</span> ${obj} moving at <span class="mono">${speed} m/s</span>?`,
+      prompt: `How much total energy do <span class="mono">${count}</span> photons of <span class="mono">${nm} nm</span> light carry?`,
+      visual: photonVisual(nm),
       value,
       tolerance: autoTol(value, 0.05),
-      unitLabel: 'm',
-      solution: `${sci(value, 3)} m`,
-      explain: `λ = h/(mv) = 6.626 × 10⁻³⁴ / (${mass} × ${speed}) = ${sci(value, 3)} m, far too small to detect.`,
-      hint: 'λ = h / (m v)',
+      unitLabel: 'J',
+      solution: `${sci(value, 3)} J`,
+      explain: `One photon carries E = hc/λ = ${sci(one, 3)} J. Total = ${count} × ${sci(one, 3)} = ${sci(value, 3)} J.`,
+      hint: 'Find the energy of one photon, then multiply by the number of photons.',
     });
   },
-];
+  () => {
+    const e = pick([3.0e-19, 4.0e-19, 5.0e-19, 6.0e-19]);
+    const value = e / H;
+    return numeric({
+      unit: U[5],
+      prompt: `A photon has an energy of <span class="mono">${sci(e, 2)} J</span>. What is its frequency?`,
+      value,
+      tolerance: autoTol(value, 0.05),
+      unitLabel: 'Hz',
+      solution: `${sci(value, 3)} Hz`,
+      explain: `E = hν → ν = E/h = ${sci(e, 2)} / 6.626 × 10⁻³⁴ = ${sci(value, 3)} Hz.`,
+      hint: 'ν = E / h',
+    });
+  },
+  () => {
+    const nm = pick([405, 532, 633, 680]);
+    const total = pick([1.0, 2.5, 5.0]);
+    const one = (H * C) / (nm * 1e-9);
+    const value = total / one;
+    return numeric({
+      unit: U[5],
+      prompt: `How many photons of <span class="mono">${nm} nm</span> light carry a total energy of <span class="mono">${total.toFixed(1)} J</span>?`,
+      visual: photonVisual(nm),
+      value,
+      tolerance: autoTol(value, 0.05),
+      unitLabel: 'photons',
+      solution: `${sci(value, 3)} photons`,
+      explain: `One photon carries E = hc/λ = ${sci(one, 3)} J. Number = ${total.toFixed(1)} ÷ ${sci(one, 3)} = ${sci(value, 3)} photons.`,
+      hint: 'Divide the total energy by the energy of one photon.',
+    });
+  },
+  () => {
+    const nm = pick([400, 500, 600, 700]);
+    const other = nm + pick([100, 200]);
+    return choice({
+      unit: U[5],
+      prompt: `Which carries more energy: one photon of <span class="mono">${nm} nm</span> light or one photon of <span class="mono">${other} nm</span> light?`,
+      correct: 'The shorter-wavelength photon',
+      wrong: ['The longer-wavelength photon', 'They carry the same energy', 'It depends on the number of photons'],
+      explain: `E = hc/λ, so the shorter wavelength carries more energy. The ${nm} nm photon has more energy than the ${other} nm photon.`,
+      hint: 'Energy rises as wavelength falls.',
+    });
+  },
+  () => {
+    const thz = pick([300, 400, 500, 600]);
+    const value = (C / (thz * 1e12)) * 1e9;
+    return numeric({
+      unit: U[5],
+      prompt: `What is the wavelength of light with a frequency of <span class="mono">${thz} THz</span>? Give your answer in nanometres.`,
+      value,
+      tolerance: autoTol(value, 0.05),
+      unitLabel: 'nm',
+      solution: `${value.toFixed(0)} nm`,
+      explain: `1 THz = 10¹² Hz. ν = ${thz} × 10¹² Hz. λ = c/ν = 2.998 × 10⁸ ÷ (${thz} × 10¹²) = ${sci(value * 1e-9, 3)} m = ${value.toFixed(0)} nm.`,
+      hint: 'λ = c / ν, then convert metres to nanometres.',
+    });
+  },
+], [
+  'wavelength-to-energy', 'frequency-to-energy', 'wavelength-to-frequency',
+  'energy-to-wavelength', 'electron-de-broglie', 'total-energy', 'energy-to-frequency',
+  'photon-count', 'compare-energy', 'frequency-to-wavelength',
+]);
 
-const photonHard = [
+const photonHard = tagMakers('photon-hard', [
   () => {
     const e = pick([2.5e-19, 3.3e-19, 4.8e-19, 6.4e-19, 7.2e-19]);
     const value = e / H;
@@ -1829,32 +2608,37 @@ const photonHard = [
     });
   },
   () => {
-    const grams = pick([0.0020, 0.0050, 0.010, 0.050]);
-    const speed = pick([200, 350, 500]);
-    const value = H / ((grams / 1000) * speed);
+    const nm = pick(LASER_NM);
+    const count = pick([2, 3, 5, 10]);
+    const one = (H * C) / (nm * 1e-9);
+    const value = count * one;
     return numeric({
       unit: U[5],
-      prompt: `What is the de Broglie wavelength of a <span class="mono">${grams} g</span> marble moving at <span class="mono">${speed} m/s</span>?`,
-      value,
-      tolerance: autoTol(value, 0.05),
-      unitLabel: 'm',
-      solution: `${sci(value, 3)} m`,
-      explain: `Convert mass to kg: ${grams} g = ${grams / 1000} kg. Then λ = h/(mv) = 6.626 × 10⁻³⁴ / (${grams / 1000} × ${speed}) = ${sci(value, 3)} m.`,
-      hint: 'Grams must become kilograms before you divide.',
-    });
-  },
-  () => {
-    const thz = pick([300, 400, 500, 600, 750]);
-    const value = H * thz * 1e12;
-    return numeric({
-      unit: U[5],
-      prompt: `A photon has a frequency of <span class="mono">${thz} THz</span>. What is its energy?`,
+      prompt: `How much total energy do <span class="mono">${count}</span> photons of <span class="mono">${nm} nm</span> light carry?`,
+      visual: photonVisual(nm),
       value,
       tolerance: autoTol(value, 0.05),
       unitLabel: 'J',
       solution: `${sci(value, 3)} J`,
-      explain: `1 THz = 10¹² Hz, so ν = ${thz} × 10¹² Hz. E = hν = 6.626 × 10⁻³⁴ × ${thz} × 10¹² = ${sci(value, 3)} J.`,
-      hint: 'Convert THz to Hz first.',
+      explain: `One photon carries E = hc/λ = ${sci(one, 3)} J. Total = ${count} × ${sci(one, 3)} = ${sci(value, 3)} J.`,
+      hint: 'Find the energy of one photon, then multiply by the number of photons.',
+    });
+  },
+  () => {
+    const nm = pick([250, 300, 350, 405]);
+    const phi = pick([2.0e-19, 3.0e-19, 4.0e-19]);
+    const photon = (H * C) / (nm * 1e-9);
+    const value = photon - phi;
+    return numeric({
+      unit: U[5],
+      prompt: `A metal has a work function of <span class="mono">${sci(phi, 2)} J</span>. Light of <span class="mono">${nm} nm</span> shines on it. What is the maximum kinetic energy of an emitted electron?`,
+      visual: photonVisual(nm),
+      value,
+      tolerance: autoTol(value, 0.06),
+      unitLabel: 'J',
+      solution: `${sci(value, 3)} J`,
+      explain: `Photon energy = hc/λ = ${sci(photon, 3)} J. K_max = E_photon − φ = ${sci(photon, 3)} − ${sci(phi, 2)} = ${sci(value, 3)} J.`,
+      hint: 'Subtract the work function from the photon energy.',
     });
   },
   () => {
@@ -1869,7 +2653,115 @@ const photonHard = [
       hint: 'Energy rises as wavelength falls.',
     });
   },
-];
+  () => {
+    const nm = pick([405, 450, 532, 633, 680, 780]);
+    const value = (H * C) / (nm * 1e-9);
+    return numeric({
+      unit: U[5],
+      prompt: `A photon has a wavelength of <span class="mono">${nm} nm</span>. What is its energy?`,
+      visual: photonVisual(nm),
+      value,
+      tolerance: autoTol(value, 0.05),
+      unitLabel: 'J',
+      solution: `${sci(value, 3)} J`,
+      explain: `E = hc/λ = (6.626 × 10⁻³⁴)(2.998 × 10⁸) / (${nm} × 10⁻⁹) = ${sci(value, 3)} J.`,
+      hint: 'Convert nm to metres, then use E = hc / λ.',
+    });
+  },
+  () => {
+    const phi = pick([2.0e-19, 3.0e-19, 4.0e-19, 5.0e-19]);
+    const value = phi / H;
+    return numeric({
+      unit: U[5],
+      prompt: `A metal has a work function of <span class="mono">${sci(phi, 2)} J</span>. What is its threshold frequency?`,
+      value,
+      tolerance: autoTol(value, 0.05),
+      unitLabel: 'Hz',
+      solution: `${sci(value, 3)} Hz`,
+      explain: `At the threshold, hν₀ = φ, so ν₀ = φ/h = ${sci(phi, 2)} / 6.626 × 10⁻³⁴ = ${sci(value, 3)} Hz.`,
+      hint: 'ν₀ = φ / h',
+    });
+  },
+  () => {
+    const nm = pick([405, 450, 532, 633, 680, 780]);
+    const value = C / (nm * 1e-9);
+    return numeric({
+      unit: U[5],
+      prompt: `What is the frequency of light with a wavelength of <span class="mono">${nm} nm</span>?`,
+      visual: photonVisual(nm),
+      value,
+      tolerance: autoTol(value, 0.04),
+      unitLabel: 'Hz',
+      solution: `${sci(value, 3)} Hz`,
+      explain: `ν = c/λ = 2.998 × 10⁸ ÷ (${nm} × 10⁻⁹) = ${sci(value, 3)} Hz.`,
+      hint: 'ν = c / λ',
+    });
+  },
+  () => {
+    const e = pick([2.5e-19, 3.3e-19, 4.8e-19, 6.4e-19]);
+    const value = ((H * C) / e) * 1e9;
+    return numeric({
+      unit: U[5],
+      prompt: `A photon has an energy of <span class="mono">${sci(e, 2)} J</span>. What is its wavelength in nanometres?`,
+      value,
+      tolerance: autoTol(value, 0.05),
+      unitLabel: 'nm',
+      solution: `${value.toFixed(0)} nm`,
+      explain: `λ = hc/E = ${sci(H * C, 3)} ÷ ${sci(e, 2)} = ${sci(value * 1e-9, 3)} m = ${value.toFixed(0)} nm.`,
+      hint: 'λ = hc / E, then convert metres to nanometres.',
+    });
+  },
+  () => {
+    const v = pick([1.0e6, 2.0e6, 3.0e6]);
+    const value = H / (CONSTANTS.m_e * v);
+    return numeric({
+      unit: U[5],
+      prompt: `What is the de Broglie wavelength of an electron (m = 9.109 × 10⁻³¹ kg) moving at <span class="mono">${sci(v, 1)} m/s</span>?`,
+      value,
+      tolerance: autoTol(value, 0.05),
+      unitLabel: 'm',
+      solution: `${sci(value, 3)} m`,
+      explain: `λ = h/(mv) = 6.626 × 10⁻³⁴ / (9.109 × 10⁻³¹ × ${sci(v, 1)}) = ${sci(value, 3)} m.`,
+      hint: 'λ = h / (m v)',
+    });
+  },
+  () => {
+    const nm = pick([405, 532, 633, 680, 780]);
+    const value = H / (nm * 1e-9);
+    return numeric({
+      unit: U[5],
+      prompt: `What is the momentum of a photon with a wavelength of <span class="mono">${nm} nm</span>?`,
+      value,
+      tolerance: autoTol(value, 0.05),
+      unitLabel: 'kg·m/s',
+      solution: `${sci(value, 3)} kg·m/s`,
+      explain: `p = h/λ = 6.626 × 10⁻³⁴ / (${nm} × 10⁻⁹) = ${sci(value, 3)} kg·m/s.`,
+      hint: 'p = h / λ',
+    });
+  },
+  () => {
+    const power = pick([1.0e-3, 5.0e-3, 1.0e-2, 5.0e-2]);
+    const nm = pick([405, 532, 633, 680]);
+    const one = (H * C) / (nm * 1e-9);
+    const value = power / one;
+    return numeric({
+      unit: U[5],
+      prompt: `A laser emits <span class="mono">${sci(power, 2)} W</span> of light at <span class="mono">${nm} nm</span>. How many photons does it emit per second?`,
+      visual: photonVisual(nm),
+      value,
+      tolerance: autoTol(value, 0.05),
+      unitLabel: 'photons/s',
+      solution: `${sci(value, 3)} photons/s`,
+      explain: `One photon carries ${sci(one, 3)} J. A watt is one joule per second, so the rate is ${sci(power, 2)} ÷ ${sci(one, 3)} = ${sci(value, 3)} photons/s.`,
+      hint: 'Divide the power by the energy of one photon.',
+    });
+  },
+], [
+  'energy-to-frequency', 'photon-count', 'total-energy', 'photoelectric-ke',
+  'compare-energy', 'wavelength-to-energy', 'threshold-frequency',
+  'wavelength-to-frequency', 'energy-to-wavelength', 'electron-de-broglie',
+  'momentum', 'photon-rate',
+]);
 
 export function photonQuestions(count = 8, difficulty = 'normal') {
   const hard = difficulty === 'hard';

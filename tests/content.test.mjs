@@ -45,6 +45,7 @@ import { analyzeSigFigs } from '../src/lib/sigfigs.js';
 import { UNITS, GAMES } from '../src/data/units.js';
 import { ELEMENTS } from '../src/data/elements.js';
 import { resetPools } from '../src/lib/pool.js';
+import { GAME_RUNS, FINAL_RUN } from '../audit/game-runs.mjs';
 
 let checks = 0;
 
@@ -206,7 +207,10 @@ check('zero-input significant figures are handled without contradiction', () => 
 
 check('mass questions conserve mass and magnesium uses its 3:2:5 ratio', () => {
   const questions = massQuestions(250);
-  const seen = { decompose: 0, hydrogen: 0, magnesium: 0, vessel: 0, mercury: 0 };
+  const seen = {
+    decompose: 0, hydrogen: 0, magnesium: 0, vessel: 0, mercury: 0,
+    carbonate: 0, rust: 0, carbon: 0, precipitate: 0, choice: 0,
+  };
 
   for (const question of questions) {
     const prompt = textOf(question.prompt);
@@ -290,6 +294,79 @@ check('mass questions conserve mass and magnesium uses its 3:2:5 ratio', () => {
       continue;
     }
 
+    const carbonate = /A ([\d.]+) g sample of calcium carbonate is heated\. It (?:decomposes into|leaves) ([\d.]+) g of calcium oxide and carbon dioxide/.exec(prompt);
+    if (carbonate) {
+      seen.carbonate += 1;
+      const expected = Number(carbonate[1]) - Number(carbonate[2]);
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      continue;
+    }
+
+    const rust = /When ([\d.]+) g of iron rusts completely, it forms ([\d.]+) g of rust/.exec(prompt);
+    if (rust) {
+      seen.rust += 1;
+      const expected = Number(rust[2]) - Number(rust[1]);
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      continue;
+    }
+
+    const carbon = /([\d.]+) g of carbon burns completely in ([\d.]+) g of oxygen/.exec(prompt);
+    if (carbon) {
+      seen.carbon += 1;
+      const expected = Number(carbon[1]) + Number(carbon[2]);
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      near(Number(carbon[2]) / Number(carbon[1]), 8 / 3, 0.001);
+      continue;
+    }
+
+    const precipitate = /([\d.]+) g of silver nitrate solution reacts with ([\d.]+) g of sodium chloride solution\. The precipitate has a mass of ([\d.]+) g/.exec(prompt);
+    if (precipitate) {
+      seen.precipitate += 1;
+      const expected = Number(precipitate[1]) + Number(precipitate[2]) - Number(precipitate[3]);
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      continue;
+    }
+
+    const choiceQuestion = /A ([\d.]+) g sample decomposes into ([\d.]+) g of solid and a gas\. Which mass of gas is possible/.exec(prompt);
+    if (choiceQuestion) {
+      seen.choice += 1;
+      const expected = Number(choiceQuestion[1]) - Number(choiceQuestion[2]);
+      assert.equal(question.solution, `${expected}.0 g`, 'conservation choice has the wrong gas mass');
+      continue;
+    }
+
+    const baking = /A ([\d.]+) g sample of sodium bicarbonate is heated\. It leaves ([\d.]+) g/.exec(prompt);
+    if (baking) {
+      seen.baking += 1;
+      const expected = Number(baking[1]) - Number(baking[2]);
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      continue;
+    }
+
+    const reverse = /When magnesium burns in oxygen, ([\d.]+) g of oxygen reacts to make ([\d.]+) g of magnesium oxide/.exec(prompt);
+    if (reverse) {
+      seen.reverse += 1;
+      const expected = Number(reverse[2]) - Number(reverse[1]);
+      near(question.value, expected);
+      near(parseFloat(question.solution), expected);
+      near(Number(reverse[1]) / expected, 2 / 3, 0.001);
+      continue;
+    }
+
+    const percent = /A ([\d.]+) g sample loses ([\d.]+) g of gas on heating\. What percentage/.exec(prompt);
+    if (percent) {
+      seen.percent += 1;
+      const expected = (Number(percent[2]) / Number(percent[1])) * 100;
+      near(question.value, expected, 0.1);
+      near(parseFloat(question.solution), expected, 0.1);
+      continue;
+    }
+
     assert.fail(`unrecognized mass question: ${prompt}`);
   }
 
@@ -300,7 +377,15 @@ check('mass questions conserve mass and magnesium uses its 3:2:5 ratio', () => {
 
 check('density explanations match the arithmetic shown in their prompts', () => {
   const questions = densityQuestions(300);
-  const seen = { density: 0, mass: 0, volume: 0 };
+  const seen = {
+    density: 0, mass: 0, volume: 0, identify: 0, block: 0,
+    displacement: 0, compare: 0, float: 0, equalVolume: 0, sampleVolume: 0,
+  };
+  const materialDensities = {
+    aluminum: 2.70, iron: 7.87, copper: 8.96, lead: 11.3, gold: 19.3,
+    ethanol: 0.789, silver: 10.5, zinc: 7.14, titanium: 4.51, nickel: 8.90,
+    tin: 7.31, magnesium: 1.74,
+  };
 
   for (const question of questions) {
     const prompt = textOf(question.prompt);
@@ -356,12 +441,118 @@ check('density explanations match the arithmetic shown in their prompts', () => 
       continue;
     }
 
+    const identify = /A metal block has a mass of ([\d.]+) g and a volume of ([\d.]+) cm³\. Which metal/.exec(prompt);
+    if (identify) {
+      seen.identify += 1;
+      const d = Number(identify[1]) / Number(identify[2]);
+      const closest = Object.entries(materialDensities).reduce((a, b) => (
+        Math.abs(b[1] - d) < Math.abs(a[1] - d) ? b : a
+      ));
+      assert.equal(question.solution, closest[0], 'identify question names the wrong metal');
+      continue;
+    }
+
+    const block = /A rectangular block of (\w+) measures ([\d.]+) cm × ([\d.]+) cm × ([\d.]+) cm\. Its mass is ([\d.]+) g/.exec(prompt);
+    if (block) {
+      seen.block += 1;
+      const expected = Number(block[5]) / (Number(block[2]) * Number(block[3]) * Number(block[4]));
+      near(question.value, expected, 0.02);
+      near(parseFloat(question.solution), expected, 0.02);
+      continue;
+    }
+
+    const displacement = /A metal sample has a mass of ([\d.]+) g.*?rises from ([\d.]+) mL to ([\d.]+) mL/.exec(prompt);
+    if (displacement) {
+      seen.displacement += 1;
+      const expected = Number(displacement[1]) / (Number(displacement[3]) - Number(displacement[2]));
+      near(question.value, expected, 0.02);
+      near(parseFloat(question.solution), expected, 0.02);
+      continue;
+    }
+
+    const compare = /Block A has a mass of ([\d.]+) g and a volume of ([\d.]+) cm³\. Block B has a mass of ([\d.]+) g and a volume of ([\d.]+) cm³/.exec(prompt);
+    if (compare) {
+      seen.compare += 1;
+      const da = Number(compare[1]) / Number(compare[2]);
+      const db = Number(compare[3]) / Number(compare[4]);
+      assert.equal(question.solution, da > db ? 'Block A' : 'Block B', 'density comparison picked the wrong block');
+      continue;
+    }
+
+    const float = /A block has a density of ([\d.]+) g\/cm³\. Will it float/.exec(prompt);
+    if (float) {
+      seen.float += 1;
+      assert.equal(question.solution, Number(float[1]) < 1 ? 'Yes' : 'No', 'float check has the wrong answer');
+      continue;
+    }
+
+    const equalVolume = /Blocks of (\w+) and (\w+) both have a volume of ([\d.]+) cm³\. Which block has the greater mass\?/.exec(prompt);
+    if (equalVolume) {
+      seen.equalVolume += 1;
+      const da = materialDensities[equalVolume[1]];
+      const db = materialDensities[equalVolume[2]];
+      assert.ok(da && db, 'equal-volume comparison uses an unknown material');
+      assert.equal(
+        question.solution,
+        da > db ? `The ${equalVolume[1]} block` : `The ${equalVolume[2]} block`,
+        'equal-volume comparison picked the wrong block',
+      );
+      continue;
+    }
+
+    const sampleVolume = /A graduated cylinder reads ([\d.]+) mL\. A metal sample is added and the level reads ([\d.]+) mL\. What is the volume/.exec(prompt);
+    if (sampleVolume) {
+      seen.sampleVolume += 1;
+      near(question.value, Number(sampleVolume[2]) - Number(sampleVolume[1]));
+      continue;
+    }
+
     assert.fail(`unrecognized density question: ${prompt}`);
   }
 
   for (const [kind, count] of Object.entries(seen)) {
     assert.ok(count > 0, `density suite did not generate a ${kind} question`);
   }
+});
+
+check('every game and mode draws a distinct concept for each question', () => {
+  for (const [id, modes] of Object.entries(GAME_RUNS)) {
+    for (const mode of ['normal', 'hard']) {
+      resetPools();
+      const run = modes[mode].build();
+      const expected = modes[mode].count;
+      assert.equal(run.length, expected, `${id}:${mode} asked ${run.length} questions, expected ${expected}`);
+
+      const concepts = run.map((question) => question.concept);
+      assert.ok(concepts.every(Boolean), `${id}:${mode} has an untagged question`);
+      assert.equal(
+        new Set(concepts).size,
+        run.length,
+        `${id}:${mode} repeated a concept inside one run`,
+      );
+
+      const prompts = run.map((question) => textOf(question.prompt));
+      assert.equal(
+        new Set(prompts).size,
+        prompts.length,
+        `${id}:${mode} repeated a prompt inside one run`,
+      );
+    }
+  }
+
+  resetPools();
+  const exam = FINAL_RUN.build();
+  assert.equal(exam.length, FINAL_RUN.count, 'final exam question count changed');
+  assert.equal(
+    new Set(exam.map((question) => question.concept)).size,
+    exam.length,
+    'final exam repeated a concept',
+  );
+  assert.equal(
+    new Set(exam.map((question) => textOf(question.prompt))).size,
+    exam.length,
+    'final exam repeated a prompt',
+  );
 });
 
 const VIEWS_ROOT = new URL('../src/views/', import.meta.url);

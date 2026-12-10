@@ -1,72 +1,54 @@
-/* Two consecutive rounds of every game in both modes: no repeated question where the pool allows it. */
-import { resetPools, drawIds } from '../src/lib/pool.js';
-import { CHALLENGES, HARD_CHALLENGES } from '../src/games/atom.js';
-import { SPECTRUM_ROUNDS, HARD_SPECTRUM_ROUNDS } from '../src/games/spectrum-sort.js';
+/* Every game in both modes and the final exam: unique prompts and distinct concepts per run. */
+import { resetPools } from '../src/lib/pool.js';
 import { drawPrefixPairs, resetPrefixMatch } from '../src/games/prefix.js';
-import {
-  thermalQuestions, massQuestions, densityQuestions, precisionQuestions, ionQuestions,
-  photonQuestions, flameQuestions, forgeQuestions, nameQuestions, groupQuestions,
-  rutherfordQuestions, finalExamQuestions,
-  SIGFIG_ITEMS, HARD_SIGFIG_ITEMS, PROPERTY_ITEMS, HARD_PROPERTY_ITEMS, GROUP_ROUNDS,
-} from '../src/data/banks.js';
+import { GROUP_ROUNDS } from '../src/data/banks.js';
+import { GAME_RUNS, FINAL_RUN } from './game-runs.mjs';
 
 const textOf = (h) => String(h).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/\s+([.,!?;:])/g, '$1').trim();
 
-const games = [
-  ['thermal', (m) => thermalQuestions(m === 'hard' ? 12 : 10, m)],
-  ['mass', (m) => massQuestions(m === 'hard' ? 10 : 8, m)],
-  ['density', (m) => densityQuestions(m === 'hard' ? 10 : 8, m)],
-  ['precision', (m) => precisionQuestions(m === 'hard' ? 10 : 8, m)],
-  ['ion', (m) => ionQuestions(m === 'hard' ? 10 : 8, m)],
-  ['photon', (m) => photonQuestions(m === 'hard' ? 10 : 8, m)],
-  ['flame', (m) => flameQuestions(m === 'hard' ? 10 : 8, m)],
-  ['forge', (m) => forgeQuestions(m === 'hard' ? 10 : 8, m)],
-  ['name', (m) => nameQuestions(m === 'hard' ? 10 : 8, m)],
-  ['rutherford', (m) => rutherfordQuestions(m === 'hard' ? 6 : 4, m)],
-  ['spectrum', (m) => {
-    const pool = m === 'hard' ? HARD_SPECTRUM_ROUNDS : SPECTRUM_ROUNDS;
-    return drawIds(m === 'hard' ? 'spectrum:hard' : 'spectrum', pool.map((_, i) => i), m === 'hard' ? 3 : 2).map((i) => ({ prompt: pool[i].prompt }));
-  }],
-  ['prefix', (m) => drawPrefixPairs(m).map((p) => ({ prompt: p.prefix }))],
-  ['atom', (m) => {
-    const pool = m === 'hard' ? HARD_CHALLENGES : CHALLENGES;
-    return drawIds(m === 'hard' ? 'atom:challenges' : 'atom:challenges:normal', pool.map((_, i) => i), m === 'hard' ? 8 : 6).map((i) => ({ prompt: pool[i].prompt }));
-  }],
-  ['sigfig', (m) => {
-    const pool = m === 'hard' ? HARD_SIGFIG_ITEMS : SIGFIG_ITEMS;
-    return drawIds(m === 'hard' ? 'sigfig:hard' : 'sigfig', pool.map((_, i) => i), m === 'hard' ? 10 : 8).map((i) => ({ prompt: pool[i].display }));
-  }],
-  ['sort', (m) => {
-    const pool = m === 'hard' ? HARD_PROPERTY_ITEMS : PROPERTY_ITEMS;
-    return drawIds(m === 'hard' ? 'sort:hard' : 'sort', pool.map((_, i) => i), m === 'hard' ? 14 : 10).map((i) => ({ prompt: pool[i].label }));
-  }],
-  ['group-quiz', (m) => groupQuestions(m === 'hard' ? 10 : 8, m)],
-];
-
-console.log('game\tmode\tround\toverlap\tstatus');
+console.log('game\tmode\tquestions\tconcepts\toverlap\tstatus');
 let bad = 0;
-for (const [id, build] of games) {
+
+for (const [id, modes] of Object.entries(GAME_RUNS)) {
   for (const mode of ['normal', 'hard']) {
     resetPools();
-    const one = build(mode).map((q) => textOf(q.prompt));
-    const two = build(mode).map((q) => textOf(q.prompt));
-    const seen = new Set(one);
-    const overlap = two.filter((p) => seen.has(p)).length;
-    const duplicateInside = one.length - new Set(one).size;
-    const ok = overlap === 0 && duplicateInside === 0;
+    const one = modes[mode].build();
+    const two = modes[mode].build();
+    const prompts = one.map((q) => textOf(q.prompt));
+    const concepts = one.map((q) => q.concept);
+    const conceptCount = new Set(concepts).size;
+    const duplicateInside = prompts.length - new Set(prompts).size;
+    const seen = new Set(prompts);
+    const overlap = two.filter((q) => seen.has(textOf(q.prompt))).length;
+
+    if (id === 'group') {
+      const setComplete = one.length === GROUP_ROUNDS.length && conceptCount === GROUP_ROUNDS.length;
+      const ok = one.length === modes[mode].count && duplicateInside === 0 && setComplete;
+      if (!ok) bad += 1;
+      console.log(`${id}\t${mode}\t${one.length}\t${conceptCount}\tfull-set\t${ok ? 'ok' : `FAIL inside=${duplicateInside} set=${setComplete}`}`);
+      continue;
+    }
+
+    const conceptGap = conceptCount < one.length;
+    const expected = one.length === modes[mode].count;
+    const ok = overlap === 0 && duplicateInside === 0 && !conceptGap && expected;
     if (!ok) bad += 1;
-    console.log(`${id}\t${mode}\t${one.length}\t${overlap}\t${ok ? 'ok' : `FAIL inside=${duplicateInside}`}`);
+    console.log(`${id}\t${mode}\t${one.length}\t${conceptCount}\t${overlap}\t${ok ? 'ok' : `FAIL inside=${duplicateInside} concepts=${conceptGap} count=${expected}`}`);
   }
 }
 
 resetPools();
 resetPrefixMatch();
-const examOne = finalExamQuestions().map((q) => textOf(q.prompt));
-const examTwo = finalExamQuestions().map((q) => textOf(q.prompt));
-const examSeen = new Set(examOne);
-const examOverlap = examTwo.filter((p) => examSeen.has(p)).length;
-console.log(`final\tmixed\t${examOne.length}\t${examOverlap}\t${examOverlap === 0 ? 'ok' : 'FAIL'}`);
-if (examOverlap) bad += 1;
+const examOne = FINAL_RUN.build();
+const examTwo = FINAL_RUN.build();
+const examPrompts = examOne.map((q) => textOf(q.prompt));
+const examConcepts = new Set(examOne.map((q) => q.concept)).size;
+const examSeen = new Set(examPrompts);
+const examOverlap = examTwo.filter((q) => examSeen.has(textOf(q.prompt))).length;
+const examOk = examOne.length === FINAL_RUN.count && examConcepts >= examOne.length
+  && new Set(examPrompts).size === examPrompts.length && examOverlap === 0;
+if (!examOk) bad += 1;
+console.log(`final\tmixed\t${examOne.length}\t${examConcepts}\t${examOverlap}\t${examOk ? 'ok' : 'FAIL'}`);
 
 for (const mode of ['normal', 'hard']) {
   resetPools();
@@ -81,12 +63,6 @@ for (const mode of ['normal', 'hard']) {
   if (clean) console.log(`prefix\t${mode}\t4-round adjacency\t0\tok`);
 }
 
-resetPools();
-const huntOrder = drawIds('group-hunt', GROUP_ROUNDS.map((_, i) => i), GROUP_ROUNDS.length);
-const huntUnique = new Set(huntOrder).size === GROUP_ROUNDS.length
-  && new Set(GROUP_ROUNDS.map((round) => round.key)).size === GROUP_ROUNDS.length;
-if (!huntUnique) bad += 1;
-console.log(`group-hunt\tboth\t${huntOrder.length}\tfull-set\t${huntUnique ? 'ok' : 'FAIL'}`);
 console.log('Group Hunt uses every family once per run; a new run repeats the full set by design.');
 
 console.log(`\n${bad === 0 ? 'NO-REPEAT OK' : `NO-REPEAT FAILURES: ${bad}`}`);

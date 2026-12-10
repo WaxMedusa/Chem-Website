@@ -71,6 +71,7 @@ export function drawIds(key, ids, count) {
 export function drawUnique(key, count, make) {
   const recent = new Set(bag(key));
   const now = new Set();
+  const concepts = new Set();
   const out = [];
 
   let guard = count * 160 + 240;
@@ -78,8 +79,10 @@ export function drawUnique(key, count, make) {
     guard -= 1;
     const q = make();
     if (!q || typeof q.prompt !== 'string') continue;
-    if (recent.has(q.prompt) || now.has(q.prompt)) continue;
+    const concept = q.concept || q.prompt;
+    if (recent.has(q.prompt) || now.has(q.prompt) || concepts.has(concept)) continue;
     now.add(q.prompt);
+    concepts.add(concept);
     out.push(q);
   }
 
