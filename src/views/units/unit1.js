@@ -62,7 +62,7 @@ export const body = `
     <div class="split">
       <div class="prose stack gap-sm">
         <p><strong>The law of conservation of mass</strong> says the total mass of the reactants equals the total mass of the products. Atoms are not created or destroyed in a chemical reaction; they are rearranged into new combinations.</p>
-        <p>“Closed system” matters. If a gas escapes, the mass you can weigh afterwards is smaller, but no mass was actually lost. The escaped gas carries it away.</p>
+        <p>"Closed system" matters. If a gas escapes, the mass you can weigh afterwards is smaller, but no mass was actually lost. The escaped gas carries it away.</p>
         ${formulaBlock('mass of reactants = mass of products', 'closed system')}
         ${callout('trap', 'Trap', 'Burning steel wool in an open container can appear to gain mass because oxygen from the air is added. A cotton ball burning in air can appear to lose mass because gases escape. Neither violates conservation of mass. Track every substance, including the gases.')}
       </div>
@@ -168,7 +168,7 @@ function initTemperature(root) {
     const impossible = celsius < -273.15;
     readout.innerHTML = impossible
       ? `<b>${fmt(celsius, 2)} °C</b> is below absolute zero, not physically possible.`
-      : `<b>${fmt(c, 2)} °C</b> = <b>${fmt(k, 2)} K</b><br>${c >= 100 ? 'Above the boiling point of water.' : c <= 0 ? 'At or below the freezing point of water.' : 'Between water’s freezing and boiling points.'}`;
+      : `<b>${fmt(c, 2)} °C</b> = <b>${fmt(k, 2)} K</b><br>${c >= 100 ? 'Above the boiling point of water.' : c <= 0 ? 'At or below the freezing point of water.' : 'Between water\'s freezing and boiling points.'}`;
   };
 
   const fromC = () => {

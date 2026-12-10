@@ -62,9 +62,9 @@ export function renderReference(view) {
         <div class="section-head"><div><h2 class="section-title">Constants and conversions</h2></div></div>
         <div class="split">
           ${dataTable(['Constant', 'Value', 'Unit'], [
-            ['Planck’s constant, h', `<span class="mono">6.626 × 10⁻³⁴</span>`, 'J·s'],
+            ['Planck\'s constant, h', `<span class="mono">6.626 × 10⁻³⁴</span>`, 'J·s'],
             ['Speed of light, c', `<span class="mono">3.00 × 10⁸</span>`, 'm/s'],
-            ['Avogadro’s number, N<sub>A</sub>', `<span class="mono">6.022 × 10²³</span>`, 'mol⁻¹'],
+            ['Avogadro\'s number, N<sub>A</sub>', `<span class="mono">6.022 × 10²³</span>`, 'mol⁻¹'],
             ['Electron mass', `<span class="mono">9.109 × 10⁻³¹</span>`, 'kg'],
             ['Proton mass', `<span class="mono">1.673 × 10⁻²⁷</span>`, 'kg'],
             ['Absolute zero', '<span class="mono">0 K = −273.15 °C</span>', ''],

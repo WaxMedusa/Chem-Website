@@ -77,7 +77,7 @@ export const body = `
       <div class="card">
         <div class="card-kicker">Question 3</div>
         <h3 class="card-title" style="margin-top:8px">Was the property measured, or did it happen?</h3>
-        <p class="muted" style="margin-top:8px;font-size:.82rem">“Melting point is 1538 °C” is a property. “The iron melted” is a physical change. “It burned” is a chemical change.</p>
+        <p class="muted" style="margin-top:8px;font-size:.82rem">"Melting point is 1538 °C" is a property. "The iron melted" is a physical change. "It burned" is a chemical change.</p>
       </div>
     </div>
     <div style="margin-top:18px">

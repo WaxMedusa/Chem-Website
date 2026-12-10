@@ -49,7 +49,7 @@ export const UNITS = [
     title: 'Light and energy',
     accent: 'violet',
     kicker: 'Waves, photons, color',
-    summary: 'Use c = λν, E = hν and de Broglie’s equation, then explain the colors in a firework.',
+    summary: 'Use c = λν, E = hν and de Broglie\'s equation, then explain the colors in a firework.',
     topics: 'EM spectrum, visible light, λ and ν, E = hν, λ = h/mv, flame tests',
     games: ['photon', 'spectrum', 'flame'],
   },
@@ -80,7 +80,7 @@ export const UNITS = [
     accent: 'orange',
     kicker: 'Gold foil, nucleus, models',
     summary: 'Recreate the alpha-scattering experiment and see why it replaced the plum pudding model.',
-    topics: 'Rutherford’s experiment and findings, nuclear model',
+    topics: 'Rutherford\'s experiment and findings, nuclear model',
     games: ['rutherford'],
   },
 ];

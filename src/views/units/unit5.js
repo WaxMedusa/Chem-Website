@@ -122,10 +122,10 @@ export const body = `
   ${usec('05.4', 'Photon energy: E = hν', 'One photon at a time. Energy grows with frequency, not with brightness.', `
     <div class="split">
       <div class="stack gap-sm">
-        ${formulaBlock('E = hν = hc / λ', 'Planck’s relation')}
+        ${formulaBlock('E = hν = hc / λ', 'Planck\'s relation')}
         <div class="keyvals">
           <div class="keyval"><span class="k">E</span><span class="v">energy of one photon, in joules (J)</span></div>
-          <div class="keyval"><span class="k">h</span><span class="v mono">6.626 × 10⁻³⁴ J·s (Planck’s constant)</span></div>
+          <div class="keyval"><span class="k">h</span><span class="v mono">6.626 × 10⁻³⁴ J·s (Planck's constant)</span></div>
           <div class="keyval"><span class="k">ν</span><span class="v">frequency, in hertz (s⁻¹)</span></div>
           <div class="keyval"><span class="k">λ</span><span class="v">wavelength, in metres</span></div>
         </div>
@@ -177,7 +177,7 @@ export const body = `
           <div class="keyval"><span class="k">m</span><span class="v">mass, in kilograms</span></div>
           <div class="keyval"><span class="k">v</span><span class="v">speed, in metres per second</span></div>
         </div>
-        <p class="prose" style="font-size:.9rem;color:var(--muted)">A moving object has momentum <span class="mono">p = mv</span>, and de Broglie proposed <span class="mono">λ = h/p</span>. The equation works for electrons and baseballs alike; the difference is that the electron’s wavelength is measurable while the baseball’s is around 10⁻³⁴ m.</p>
+        <p class="prose" style="font-size:.9rem;color:var(--muted)">A moving object has momentum <span class="mono">p = mv</span>, and de Broglie proposed <span class="mono">λ = h/p</span>. The equation works for electrons and baseballs alike; the difference is that the electron's wavelength is measurable while the baseball's is around 10⁻³⁴ m.</p>
         ${callout('', 'Why you do not diffract', 'A 70 kg person walking at 1.5 m/s has a wavelength around 6 × 10⁻³⁶ m, far smaller than a proton. Wave behavior is undetectable at everyday masses.')}
       </div>
       <div class="tool" data-accent="violet">
@@ -216,7 +216,7 @@ export const body = `
         <p>A firework shell contains metal salts packed around an oxidizer. The heat of the reaction excites electrons in the metal atoms to higher energy levels. Those electrons cannot stay excited, so they fall back down and release the energy difference as a photon.</p>
         <div class="formula" style="font-size:.84rem">heat → e⁻ excited → e⁻ relaxes → photon of ΔE = hν</div>
         <p>Every element has a different set of energy levels, so the emitted photon energies, and therefore the colors, are different. Strontium gives red, barium gives green, copper gives blue-green, sodium gives yellow, potassium gives lilac, calcium gives orange-red.</p>
-        ${callout('', 'The flame test', 'The same physics lets you identify a metal salt in the lab: heat it in a flame and look at the color. Sodium’s intense yellow often masks weaker colors, which is why a cobalt glass is sometimes used.')}
+        ${callout('', 'The flame test', 'The same physics lets you identify a metal salt in the lab: heat it in a flame and look at the color. Sodium\'s intense yellow often masks weaker colors, which is why a cobalt glass is sometimes used.')}
         ${flameTableHTML()}
       </div>
       <div class="stack gap-sm">

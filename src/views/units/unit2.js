@@ -13,7 +13,7 @@ export const body = `
           <div class="concept"><h4><span class="n">4</span> Trailing zeros</h4><p>Significant <em>if there is a decimal point</em>. <span class="ex">1200 → 2, but 1200. → 4</span></p></div>
         </div>
         ${callout('', 'Scientific notation', 'In <span class="mono">1.20 × 10³</span>, every digit in the coefficient is significant, 3 sig figs. Scientific notation removes the ambiguity of trailing zeros.')}
-        ${callout('trap', 'Exact numbers', 'Counting numbers (“3 trials”), definitions (“1 km = 1000 m”) and conversion factors have unlimited significant figures and never limit an answer.')}
+        ${callout('trap', 'Exact numbers', 'Counting numbers ("3 trials"), definitions ("1 km = 1000 m") and conversion factors have unlimited significant figures and never limit an answer.')}
       </div>
       <div class="tool" data-accent="lime">
         <div class="tool-head">
@@ -40,7 +40,7 @@ export const body = `
     <div class="split">
       <div class="prose stack gap-sm">
         <p>When you add or subtract, line up the decimal points and keep the <strong>least number of decimal places</strong> in the answer. That is the least precise place you actually measured.</p>
-        ${formulaBlock('answer’s decimal places = fewest decimal places of the inputs', 'addition, subtraction')}
+        ${formulaBlock('answer\'s decimal places = fewest decimal places of the inputs', 'addition, subtraction')}
         ${callout('trap', 'Do not use sig figs here', '12.11 has 4 sig figs, but it does not control the answer. 18.0 has one decimal place, so the answer gets one decimal place, even though it has more significant figures.')}
       </div>
       <div class="stack gap-sm">
@@ -64,7 +64,7 @@ export const body = `
     <div class="split">
       <div class="prose stack gap-sm">
         <p>When you multiply or divide, the answer keeps the <strong>fewest significant figures</strong> in the calculation. The result cannot be more precise than its least precise input.</p>
-        ${formulaBlock('answer’s sig figs = fewest sig figs of the inputs', 'multiplication, division')}
+        ${formulaBlock('answer\'s sig figs = fewest sig figs of the inputs', 'multiplication, division')}
         <p>Mixed problems are done in steps. Apply the rule after each operation to see what precision that result supports, but carry the unrounded value into the next step and round once at the end.</p>
         ${callout('', 'Multiplication can add decimal places', '8.75 ÷ 2.0 = 4.375 has three decimal places, but only 2 significant figures belong in the answer: 4.4.')}
       </div>

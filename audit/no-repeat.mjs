@@ -40,7 +40,7 @@ const games = [
     const pool = m === 'hard' ? HARD_PROPERTY_ITEMS : PROPERTY_ITEMS;
     return drawIds(m === 'hard' ? 'sort:hard' : 'sort', pool.map((_, i) => i), m === 'hard' ? 14 : 10).map((i) => ({ prompt: pool[i].label }));
   }],
-  ['group', (m) => groupQuestions(m === 'hard' ? 10 : 8, m)],
+  ['group-quiz', (m) => groupQuestions(m === 'hard' ? 10 : 8, m)],
 ];
 
 console.log('game\tmode\tround\toverlap\tstatus');
@@ -81,7 +81,12 @@ for (const mode of ['normal', 'hard']) {
   if (clean) console.log(`prefix\t${mode}\t4-round adjacency\t0\tok`);
 }
 
-console.log('\nFull-set games (repeat by design, pool does not allow a different round):');
-console.log(`group-hunt\tall ${GROUP_ROUNDS.length} families every round`);
+resetPools();
+const huntOrder = drawIds('group-hunt', GROUP_ROUNDS.map((_, i) => i), GROUP_ROUNDS.length);
+const huntUnique = new Set(huntOrder).size === GROUP_ROUNDS.length
+  && new Set(GROUP_ROUNDS.map((round) => round.key)).size === GROUP_ROUNDS.length;
+if (!huntUnique) bad += 1;
+console.log(`group-hunt\tboth\t${huntOrder.length}\tfull-set\t${huntUnique ? 'ok' : 'FAIL'}`);
+console.log('Group Hunt uses every family once per run; a new run repeats the full set by design.');
 
 console.log(`\n${bad === 0 ? 'NO-REPEAT OK' : `NO-REPEAT FAILURES: ${bad}`}`);

@@ -27,12 +27,12 @@ export const body = `
   ${usec('06.1', 'Naming ionic compounds', 'Metal first, nonmetal second with an -ide ending. Charges must cancel.', `
     <div class="split">
       <div class="prose stack gap-sm">
-        <p>An <strong>ionic compound</strong> is built from a cation (positive) and an anion (negative). The name is the cation’s name followed by the anion’s name with its ending changed to <strong>-ide</strong>.</p>
+        <p>An <strong>ionic compound</strong> is built from a cation (positive) and an anion (negative). The name is the cation's name followed by the anion's name with its ending changed to <strong>-ide</strong>.</p>
         <div class="concept-grid">
           <div class="concept"><h4><span class="n">1</span> Write the cation</h4><p>Metal name unchanged: sodium, calcium, aluminum. Ammonium (NH₄⁺) also comes first.</p></div>
           <div class="concept"><h4><span class="n">2</span> Write the anion</h4><p>Change the element ending to -ide: chlorine → chloride, oxygen → oxide, nitrogen → nitride.</p></div>
           <div class="concept"><h4><span class="n">3</span> Balance the charges</h4><p>Total positive charge must equal total negative charge. Use subscripts, not prefixes.</p></div>
-          <div class="concept"><h4><span class="n">4</span> No prefixes</h4><p>Say “sodium chloride”, never “sodium monochloride”. The formula already tells you the ratio.</p></div>
+          <div class="concept"><h4><span class="n">4</span> No prefixes</h4><p>Say "sodium chloride", never "sodium monochloride". The formula already tells you the ratio.</p></div>
         </div>
         ${formulaBlock('Na⁺ + Cl⁻ → NaCl', 'charges cancel 1 : 1')}
         ${formulaBlock('Ca²⁺ + 2 Cl⁻ → CaCl₂', 'charges cancel 1 : 2')}
@@ -128,7 +128,7 @@ export const body = `
         <ul class="note-list">
           <li><strong>Metal + nonmetal?</strong> Ionic. Name the metal, then the nonmetal with -ide. Balance charges.</li>
           <li><strong>Transition metal?</strong> Determine its charge from the anion and write it as a Roman numeral.</li>
-          <li><strong>Polyatomic ion present?</strong> Keep the ion’s name; use parentheses if it repeats.</li>
+          <li><strong>Polyatomic ion present?</strong> Keep the ion's name; use parentheses if it repeats.</li>
           <li><strong>Two nonmetals?</strong> Covalent. Use prefixes for the number of each atom.</li>
         </ul>
         ${callout('', 'Reverse it', 'The reverse direction asks which cation and anion are present, and which charges make the formula neutral. Work out the charge before you name anything.')}
@@ -143,8 +143,8 @@ export const body = `
         <div class="concept-grid">
           <div class="concept"><h4><span class="n">1</span> First element</h4><p>Use its normal name, with a prefix only if there is more than one. <span class="ex">CO₂ → carbon dioxide</span></p></div>
           <div class="concept"><h4><span class="n">2</span> Second element</h4><p>Add the prefix for its count, then -ide. <span class="ex">N₂O₄ → dinitrogen tetroxide</span></p></div>
-          <div class="concept"><h4><span class="n">3</span> Drop the prefix vowel before a vowel</h4><p>When the element name starts with a vowel, drop the prefix’s final a or o: tetra- + oxide → tetroxide, penta- + oxide → pentoxide. Keep it otherwise: di- + oxide → dioxide.</p></div>
-          <div class="concept"><h4><span class="n">4</span> No “mono” first</h4><p>Never “monocarbon dioxide”. Mono- is used only on the second element.</p></div>
+          <div class="concept"><h4><span class="n">3</span> Drop the prefix vowel before a vowel</h4><p>When the element name starts with a vowel, drop the prefix's final a or o: tetra- + oxide → tetroxide, penta- + oxide → pentoxide. Keep it otherwise: di- + oxide → dioxide.</p></div>
+          <div class="concept"><h4><span class="n">4</span> No "mono" first</h4><p>Never "monocarbon dioxide". Mono- is used only on the second element.</p></div>
         </div>
         ${formulaBlock('N₂O₅ = dinitrogen pentoxide', 'prefixes give the counts')}
         ${callout('trap', 'How to tell ionic from covalent', 'Metal + nonmetal (or ammonium) → ionic. Nonmetal + nonmetal → covalent. The exception to remember is ammonium compounds, which are ionic even though they contain only nonmetals.')}

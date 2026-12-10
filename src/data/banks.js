@@ -2173,7 +2173,7 @@ export const FLAME_QUESTIONS = [
   { prompt: 'Which metal produces a pale green flame?', correct: 'Barium', wrong: ['Strontium', 'Copper', 'Sodium'], explain: 'Barium salts burn pale green, barium is used in green fireworks.' },
   { prompt: 'Strontium salts produce which flame color?', correct: 'Crimson red', wrong: ['Pale green', 'Brilliant white', 'Lilac'], explain: 'Strontium gives a crimson red flame and is a common red-firework ingredient.' },
   { prompt: 'A firework burns blue-green. Which metal is likely present?', correct: 'Copper', wrong: ['Sodium', 'Potassium', 'Calcium'], explain: 'Copper compounds produce blue-green flames (the exact shade depends on the halide).' },
-  { prompt: 'Sodium produces which flame color?', correct: 'Bright yellow', wrong: ['Crimson red', 'Pale green', 'Lilac'], explain: 'Sodium’s intense yellow is a classic flame test, and it can mask weaker colors.' },
+  { prompt: 'Sodium produces which flame color?', correct: 'Bright yellow', wrong: ['Crimson red', 'Pale green', 'Lilac'], explain: 'Sodium\'s intense yellow is a classic flame test, and it can mask weaker colors.' },
   { prompt: 'Potassium produces which flame color?', correct: 'Lilac', wrong: ['Orange-red', 'Blue-green', 'Crimson red'], explain: 'Potassium burns lilac or pale violet.' },
   { prompt: 'Calcium produces which flame color?', correct: 'Orange-red', wrong: ['Bright yellow', 'Pale green', 'Lilac'], explain: 'Calcium salts give an orange-red flame.' },
   { prompt: 'Why do different metal salts produce different flame colors?', correct: 'Their electrons fall through different energy gaps, emitting different photon energies.', wrong: ['They burn at different temperatures only.', 'They contain different amounts of oxygen.', 'The metal melts at a different temperature.'], explain: 'Heat excites electrons. When they relax, each element emits photons at its own set of energies, so each element has a characteristic color.' },
@@ -2192,13 +2192,13 @@ export const FLAME_QUESTIONS = [
   { prompt: 'Why do mixtures make flame tests less reliable?', correct: 'The colors overlap, and a bright color can hide a weaker one.', wrong: ['Mixtures cannot burn.', 'The metals change into nonmetals.', 'Mixtures always burn colorless.'], explain: 'Each metal keeps its own color, but a strong emitter such as sodium can mask the rest.' },
   { prompt: 'Which compound would you use to give a yellow flame?', correct: 'NaCl', wrong: ['KCl', 'BaCl₂', 'SrCl₂'], explain: 'Sodium chloride gives the bright yellow of sodium.' },
   { prompt: 'Which compound would you use to give a lilac flame?', correct: 'KCl', wrong: ['NaCl', 'CaCl₂', 'CuCl₂'], explain: 'Potassium chloride gives the lilac flame of potassium.' },
-  { prompt: 'Which element’s yellow flame often masks other colors?', correct: 'Sodium', wrong: ['Potassium', 'Calcium', 'Barium'], explain: 'Sodium’s yellow emission is intense, so it can hide the lilac of potassium.' },
+  { prompt: 'Which element\'s yellow flame often masks other colors?', correct: 'Sodium', wrong: ['Potassium', 'Calcium', 'Barium'], explain: 'Sodium\'s yellow emission is intense, so it can hide the lilac of potassium.' },
   { prompt: 'Which compound would you use to give a green flame?', correct: 'BaCl₂', wrong: ['NaCl', 'KCl', 'LiCl'], explain: 'Barium chloride gives a pale green flame.' },
   { prompt: 'Which compound would you use to give a red flame?', correct: 'SrCl₂', wrong: ['BaCl₂', 'NaCl', 'KCl'], explain: 'Strontium chloride gives a crimson red flame.' },
 ];
 
 export const HARD_FLAME_QUESTIONS = [
-  { prompt: 'A mixture of sodium and potassium salts burns in a flame. What do you observe?', correct: 'A strong yellow flame that hides the lilac', wrong: ['A clean lilac flame', 'A blue-green flame', 'No color at all'], explain: 'Sodium’s yellow is much brighter, so it masks the weaker lilac of potassium.' },
+  { prompt: 'A mixture of sodium and potassium salts burns in a flame. What do you observe?', correct: 'A strong yellow flame that hides the lilac', wrong: ['A clean lilac flame', 'A blue-green flame', 'No color at all'], explain: 'Sodium\'s yellow is much brighter, so it masks the weaker lilac of potassium.' },
   { prompt: 'Which of these flame colors has the highest photon energy: lilac, yellow or red?', correct: 'Lilac', wrong: ['Yellow', 'Red', 'All three are equal'], explain: 'Violet light has a shorter wavelength than yellow or red, so its photons carry more energy.' },
   { prompt: 'Which of these flame colors has the longest wavelength: carmine red, lilac or yellow?', correct: 'Carmine red', wrong: ['Lilac', 'Yellow', 'They are equal'], explain: 'Red light has the longest wavelength of the three, so it has the lowest photon energy.' },
   { prompt: 'Why is a platinum wire used in a flame test?', correct: 'It does not add its own color to the flame', wrong: ['It burns with a bright color', 'It melts in the flame', 'It reacts with every metal salt'], explain: 'Platinum is chosen because it is unreactive and gives no strong flame color of its own.' },
@@ -2210,13 +2210,13 @@ export const HARD_FLAME_QUESTIONS = [
   { prompt: 'Why can a flame test not tell two isotopes of the same metal apart?', correct: 'Isotopes have the same electron arrangement', wrong: ['Isotopes have different numbers of electrons', 'Isotopes do not burn', 'Isotopes give completely different colors'], explain: 'Isotopes differ only in neutrons. Their electrons, and therefore their light, are the same.' },
   { prompt: 'Which flame has the shorter wavelength: lilac or yellow?', correct: 'Lilac', wrong: ['Yellow', 'They are the same', 'Neither has a wavelength'], explain: 'Lilac is violet-blue light, which is shorter in wavelength than yellow.' },
   { prompt: 'Which metal would you choose for a blue firework?', correct: 'Copper', wrong: ['Sodium', 'Strontium', 'Calcium'], explain: 'Copper compounds give blue-green light, the basis of blue fireworks.' },
-  { prompt: 'Why does sodium’s yellow dominate a mixture of salts?', correct: 'Its emission is intense', wrong: ['It has the longest wavelength', 'It burns at the lowest temperature', 'It contains more electrons'], explain: 'Even a small amount of sodium produces a bright yellow that overwhelms weaker colors.' },
+  { prompt: 'Why does sodium\'s yellow dominate a mixture of salts?', correct: 'Its emission is intense', wrong: ['It has the longest wavelength', 'It burns at the lowest temperature', 'It contains more electrons'], explain: 'Even a small amount of sodium produces a bright yellow that overwhelms weaker colors.' },
   { prompt: 'What happens to electrons in a flame before light is emitted?', correct: 'They are excited, then fall back and emit photons', wrong: ['They leave the atom forever', 'They join the nucleus', 'They split into protons'], explain: 'The flame supplies energy, the electrons move to higher levels, then relax and release light.' },
   { prompt: 'Which flame test result suggests copper?', correct: 'Blue-green', wrong: ['Bright yellow', 'Lilac', 'Crimson red'], explain: 'Copper salts give a blue-green flame, sometimes with a green edge.' },
   { prompt: 'Which flame color indicates the largest energy gap?', correct: 'Lilac', wrong: ['Yellow', 'Orange-red', 'Crimson red'], explain: 'Lilac is the shortest wavelength of these colors, so its photons carry the most energy.' },
   { prompt: 'A flame test gives a bright yellow flame. Which metal is present?', correct: 'Sodium', wrong: ['Potassium', 'Calcium', 'Barium'], explain: 'Bright yellow is the sodium flame color.' },
   { prompt: 'A flame test gives a crimson red flame. Which metal is present?', correct: 'Strontium', wrong: ['Barium', 'Copper', 'Sodium'], explain: 'Crimson red is the strontium flame color.' },
-  { prompt: 'Which salt would you avoid when testing for potassium?', correct: 'Sodium chloride', wrong: ['Potassium chloride', 'Calcium chloride', 'Barium chloride'], explain: 'Sodium’s bright yellow would mask the lilac of potassium.' },
+  { prompt: 'Which salt would you avoid when testing for potassium?', correct: 'Sodium chloride', wrong: ['Potassium chloride', 'Calcium chloride', 'Barium chloride'], explain: 'Sodium\'s bright yellow would mask the lilac of potassium.' },
   { prompt: 'Why is cobalt glass used in a flame test?', correct: 'It filters out the yellow of sodium', wrong: ['It makes the flame hotter', 'It adds a blue color to the flame', 'It stops the metal from reacting'], explain: 'Cobalt glass absorbs yellow light, so a lilac potassium flame becomes easier to see.' },
 ];
 
@@ -2383,8 +2383,8 @@ export const HARD_GROUP_QUESTIONS = [
   { prompt: 'Which metal is liquid at room temperature?', correct: 'Mercury', wrong: ['Bromine', 'Gallium', 'Lead'], explain: 'Mercury is the only metal that is liquid at room temperature.' },
   { prompt: 'Which nonmetal is liquid at room temperature?', correct: 'Bromine', wrong: ['Mercury', 'Iodine', 'Chlorine'], explain: 'Bromine is a liquid nonmetal at room temperature; iodine is solid and chlorine is a gas.' },
   { prompt: 'Which element is a metalloid in period 3?', correct: 'Silicon', wrong: ['Aluminum', 'Phosphorus', 'Sulfur'], explain: 'Silicon is the metalloid in period 3. Aluminum is a metal and the other two are nonmetals.' },
-  { prompt: 'Which family’s atoms lose one electron most easily?', correct: 'Alkali metals', wrong: ['Halogens', 'Noble gases', 'Chalcogens'], explain: 'Alkali metals have one loosely held valence electron, so they lose it easily.' },
-  { prompt: 'Which family’s atoms gain one electron most easily?', correct: 'Halogens', wrong: ['Alkali metals', 'Noble gases', 'Alkaline earth metals'], explain: 'Halogens are one electron short of a full shell, so they gain one easily.' },
+  { prompt: 'Which family\'s atoms lose one electron most easily?', correct: 'Alkali metals', wrong: ['Halogens', 'Noble gases', 'Chalcogens'], explain: 'Alkali metals have one loosely held valence electron, so they lose it easily.' },
+  { prompt: 'Which family\'s atoms gain one electron most easily?', correct: 'Halogens', wrong: ['Alkali metals', 'Noble gases', 'Alkaline earth metals'], explain: 'Halogens are one electron short of a full shell, so they gain one easily.' },
   { prompt: 'Which groups are missing from period 1?', correct: 'Groups 2 through 17', wrong: ['Groups 1 and 2', 'Groups 13 through 18', 'Groups 3 through 12'], explain: 'Period 1 holds only hydrogen and helium, in groups 1 and 18, so groups 2 through 17 are missing.' },
   { prompt: 'Which element is in group 16 and period 2?', correct: 'Oxygen', wrong: ['Sulfur', 'Selenium', 'Nitrogen'], explain: 'Period 2, group 16 is oxygen (Z = 8).' },
   { prompt: 'Which element has an electron configuration ending in 3p⁵?', correct: 'Chlorine', wrong: ['Fluorine', 'Bromine', 'Argon'], explain: 'Chlorine is 1s² 2s² 2p⁶ 3s² 3p⁵, so it ends in 3p⁵.' },
@@ -2420,7 +2420,7 @@ export const GROUP_ROUNDS = [
 
 export const RUTHERFORD_QUESTIONS = [
   {
-    prompt: 'In Rutherford’s gold-foil experiment, what did he expect the alpha particles to do?',
+    prompt: 'In Rutherford\'s gold-foil experiment, what did he expect the alpha particles to do?',
     correct: 'Pass straight through the foil', wrong: ['Bounce straight back', 'Disappear inside the foil', 'Turn into electrons'],
     explain: 'The plum pudding model predicted a thin, spread-out positive charge, so alpha particles should pass through with little deflection.',
   },
@@ -2440,17 +2440,17 @@ export const RUTHERFORD_QUESTIONS = [
     explain: 'Alpha particles are positive, so they are repelled by the positive nucleus. The closer they pass, the more they deflect.',
   },
   {
-    prompt: 'Which model did Rutherford’s results replace?',
+    prompt: 'Which model did Rutherford\'s results replace?',
     correct: 'The plum pudding model', wrong: ['The Bohr model', 'The quantum mechanical model', 'The billiard-ball model'],
-    explain: 'Thomson’s plum pudding model had electrons embedded in a spread-out positive charge; the gold-foil results ruled it out.',
+    explain: 'Thomson\'s plum pudding model had electrons embedded in a spread-out positive charge; the gold-foil results ruled it out.',
   },
   {
     prompt: 'Roughly how does the size of a nucleus compare with the size of its atom?',
     correct: 'About 1/10,000 the diameter', wrong: ['About half the diameter', 'About 1/10 the diameter', 'About the same size'],
-    explain: 'Atoms are about 10⁻¹⁰ m across; nuclei about 10⁻¹⁴ m. The nucleus is around 1/10,000 of the atom’s diameter.',
+    explain: 'Atoms are about 10⁻¹⁰ m across; nuclei about 10⁻¹⁴ m. The nucleus is around 1/10,000 of the atom\'s diameter.',
   },
   {
-    prompt: 'What did Rutherford conclude about where the atom’s mass is?',
+    prompt: 'What did Rutherford conclude about where the atom\'s mass is?',
     correct: 'Most of it is concentrated in the nucleus', wrong: ['It is spread evenly through the atom', 'It is carried by the electrons', 'It is stored in empty space'],
     explain: 'Only a tiny, massive, positive nucleus could repel alpha particles strongly enough to send them backwards.',
   },
@@ -2465,14 +2465,14 @@ export const RUTHERFORD_QUESTIONS = [
     explain: 'Large-angle deflections require a concentrated positive charge, not a spread-out one.',
   },
   {
-    prompt: 'What did Rutherford’s model still fail to explain?',
+    prompt: 'What did Rutherford\'s model still fail to explain?',
     correct: 'Why electrons do not spiral into the nucleus', wrong: ['That atoms are mostly empty space', 'That the nucleus is positive', 'That alpha particles exist'],
     explain: 'Classical physics predicted orbiting electrons would radiate energy and collapse. Bohr addressed this with quantized energy levels.',
   },
   {
     prompt: 'Most of the volume of an atom is…',
     correct: 'empty space', wrong: ['the nucleus', 'electrons packed together', 'protons'],
-    explain: 'The nucleus is tiny compared with the atom, so almost all of the atom’s volume is empty space.',
+    explain: 'The nucleus is tiny compared with the atom, so almost all of the atom\'s volume is empty space.',
   },
   {
     prompt: 'What is the charge of the nucleus?',
@@ -2482,7 +2482,7 @@ export const RUTHERFORD_QUESTIONS = [
   {
     prompt: 'Which particle did Rutherford fire at the gold foil?',
     correct: 'Alpha particles', wrong: ['Electrons', 'Neutrons', 'Protons'],
-    explain: 'Rutherford’s team used alpha particles from a radioactive source.',
+    explain: 'Rutherford\'s team used alpha particles from a radioactive source.',
   },
   {
     prompt: 'An alpha particle is the same as…',
@@ -2502,7 +2502,7 @@ export const RUTHERFORD_QUESTIONS = [
   {
     prompt: 'Which model had electrons embedded in a positive pudding?',
     correct: 'The plum pudding model', wrong: ['The Bohr model', 'The nuclear model', 'The quantum model'],
-    explain: 'Thomson’s plum pudding model described electrons scattered inside a positive sphere.',
+    explain: 'Thomson\'s plum pudding model described electrons scattered inside a positive sphere.',
   },
   {
     prompt: 'What did the pattern of deflections show?',
@@ -2555,10 +2555,10 @@ export const HARD_RUTHERFORD_QUESTIONS = [
   {
     prompt: 'About how many alpha particles in 8,000 came straight back?',
     correct: 'About 1', wrong: ['About 100', 'About 4,000', 'About 8,000'],
-    explain: 'Rutherford’s team found roughly 1 in 8,000 alpha particles deflected by more than 90°.',
+    explain: 'Rutherford\'s team found roughly 1 in 8,000 alpha particles deflected by more than 90°.',
   },
   {
-    prompt: 'What could Rutherford’s model not explain?',
+    prompt: 'What could Rutherford\'s model not explain?',
     correct: 'Why electrons do not spiral into the nucleus', wrong: ['Why the nucleus is positive', 'Why most particles pass through', 'Why atoms are mostly empty space'],
     explain: 'Classical physics says an orbiting electron should radiate energy and fall in. Bohr added quantized orbits to fix this.',
   },

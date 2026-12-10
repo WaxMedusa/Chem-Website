@@ -32,7 +32,7 @@ export const body = `
           <div class="keyval"><span class="k">neutrons</span><span class="v mono">n = A − Z</span></div>
           <div class="keyval"><span class="k">electrons</span><span class="v mono">e = Z − charge</span></div>
         </div>
-        <p>Write what you know in a row: <span class="mono">p, n, e</span>. Then use the element’s symbol for protons and the mass number for <span class="mono">p + n</span>. Charge only ever changes the electron count.</p>
+        <p>Write what you know in a row: <span class="mono">p, n, e</span>. Then use the element's symbol for protons and the mass number for <span class="mono">p + n</span>. Charge only ever changes the electron count.</p>
         ${callout('trap', 'Mass number vs atomic mass', 'Mass number A is a count of protons + neutrons for one atom, always a whole number. Average atomic mass on the periodic table is a weighted average of isotopes and is usually not a whole number.')}
       </div>
       <div class="stack gap-sm">

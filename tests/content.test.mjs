@@ -131,6 +131,11 @@ check('data counts and unit/game metadata stay consistent', () => {
   }
 
   assert.equal(GROUP_ROUNDS.length, 9, 'Group Hunt should cover all nine families');
+  assert.equal(
+    new Set(GROUP_ROUNDS.map((round) => round.key)).size,
+    GROUP_ROUNDS.length,
+    'Group Hunt must not repeat a family within a run',
+  );
 });
 
 check('every generated question has a valid answer shape', () => {
@@ -559,6 +564,14 @@ check('a round never repeats a question, and new rounds avoid old ones', () => {
   assert.equal(next.filter((q) => examSeen.has(q.prompt)).length, 0, 'the next final exam repeated a question');
 });
 
+check('copy uses straight quotes', () => {
+  const files = [...collectJsFiles(SRC_ROOT), new URL('../index.html', import.meta.url)];
+  for (const url of files) {
+    const source = readFileSync(url, 'utf8');
+    assert.doesNotMatch(source, /[’‘“”]/, `${url.pathname} uses a curly quote`);
+  }
+});
+
 check('no all-caps label styling', () => {
   const stylesRoot = new URL('../styles/', import.meta.url);
   const files = readdirSync(stylesRoot).filter((file) => file.endsWith('.css'));
@@ -570,15 +583,17 @@ check('no all-caps label styling', () => {
 });
 
 check('analytics is not loaded anywhere', () => {
+  const analytics = /@vercel\/analytics|_vercel\/insights|window\.va\b|va\.vercel-scripts|google-analytics|googletagmanager|gtag\(|plausible\.io|posthog|mixpanel|segment\.(com|io)/i;
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.doesNotMatch(html, /_vercel\/insights|window\.va\b|@vercel\/analytics/, 'index.html still loads analytics');
+  assert.doesNotMatch(html, analytics, 'index.html still loads analytics');
 
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.ok(!pkg.dependencies || !pkg.dependencies['@vercel/analytics'], 'package.json still lists analytics');
+  const deps = Object.keys(pkg.dependencies || {});
+  assert.ok(!deps.some((dep) => /analytics|posthog|mixpanel|segment/i.test(dep)), 'package.json still lists analytics');
 
   for (const url of collectJsFiles(SRC_ROOT)) {
     const source = readFileSync(url, 'utf8');
-    assert.doesNotMatch(source, /@vercel\/analytics|_vercel\/insights/, `${url.pathname} still loads analytics`);
+    assert.doesNotMatch(source, analytics, `${url.pathname} still loads analytics`);
   }
 });
 

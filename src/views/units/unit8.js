@@ -44,7 +44,7 @@ export const body = `
         <p>J. J. Thomson had discovered the electron in 1897. Since atoms are neutral, he proposed that the negative electrons were scattered inside a diffuse, positively charged sphere. This was the <strong>plum pudding model</strong>.</p>
         <p>If that model were right, a fast, positively charged alpha particle fired at a thin metal foil should pass through almost undisturbed. The positive charge was spread out, so it could not produce a strong repulsion anywhere.</p>
         <div class="formula" style="font-size:.8rem">diffuse positive charge + embedded e⁻</div>
-        <p>Rutherford’s team tested exactly this prediction. Most alpha particles passed straight through. Some were deflected. A few bounced back toward the source.</p>
+        <p>Rutherford's team tested exactly this prediction. Most alpha particles passed straight through. Some were deflected. A few bounced back toward the source.</p>
       </div>
       <div class="card">
         <div class="card-kicker">The prediction</div>
@@ -95,13 +95,13 @@ export const body = `
       <div class="card">
         <div class="card-kicker">Finding 3</div>
         <h3 class="card-title" style="margin-top:8px">The nucleus is dense</h3>
-        <p class="muted" style="margin-top:8px;font-size:.82rem">Protons and neutrons pack nearly all the atom’s mass into about 1/10,000 of its diameter.</p>
+        <p class="muted" style="margin-top:8px;font-size:.82rem">Protons and neutrons pack nearly all the atom's mass into about 1/10,000 of its diameter.</p>
       </div>
     </div>
     ${example({
       label: 'Explain the result',
       q: 'Why did a small fraction of alpha particles deflect by more than 90°?',
-      steps: ['The alpha particle is positive.', 'The nucleus is positive, so the two repel.', 'A close pass produces a strong repulsive force and a large deflection.', 'A nearly head-on approach reverses the particle’s direction.'],
+      steps: ['The alpha particle is positive.', 'The nucleus is positive, so the two repel.', 'A close pass produces a strong repulsive force and a large deflection.', 'A nearly head-on approach reverses the particle\'s direction.'],
       answer: 'Close encounters with a small, dense, positive nucleus',
     })}
   `)}
@@ -109,7 +109,7 @@ export const body = `
   ${usec('08.4', 'What Rutherford could not explain', 'The nuclear model explained the scattering. It did not explain why atoms are stable.', `
     <div class="split">
       <div class="prose stack gap-sm">
-        <p>Classical physics said an electron orbiting a nucleus should radiate energy continuously and spiral in within a tiny fraction of a second. Rutherford’s model had no answer for why atoms are stable, and it did not explain why atoms emit only certain colors of light.</p>
+        <p>Classical physics said an electron orbiting a nucleus should radiate energy continuously and spiral in within a tiny fraction of a second. Rutherford's model had no answer for why atoms are stable, and it did not explain why atoms emit only certain colors of light.</p>
         <p>Niels Bohr kept the nucleus but proposed that electrons occupy fixed energy levels. Only specific energies are allowed, so only specific photons are emitted. That model explained the hydrogen spectrum, and the idea of quantized energy led directly to E = hν.</p>
         ${callout('', 'The chain to remember', 'Thomson (plum pudding) → Rutherford (small dense positive nucleus) → Bohr (quantized electron energy levels) → modern quantum model.')}
       </div>
@@ -119,7 +119,7 @@ export const body = `
           ['Rutherford', 'Tiny dense positive nucleus, mostly empty atom', 'Gold-foil alpha scattering'],
           ['Bohr', 'Electrons in fixed energy levels', 'Hydrogen line spectra'],
         ], 'compact')}
-        <p class="q-hintline">The exam question is usually “What did Rutherford conclude?” The answer: small, dense, positive nucleus; atom mostly empty space; mass concentrated in the nucleus.</p>
+        <p class="q-hintline">The exam question is usually "What did Rutherford conclude?" The answer: small, dense, positive nucleus; atom mostly empty space; mass concentrated in the nucleus.</p>
       </div>
     </div>
   `)}
