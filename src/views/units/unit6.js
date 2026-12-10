@@ -27,7 +27,7 @@ export const body = `
   ${usec('06.1', 'Naming ionic compounds', 'Metal first, nonmetal second with an -ide ending. Charges must cancel.', `
     <div class="split">
       <div class="prose stack gap-sm">
-        <p>An <strong>ionic compound</strong> is built from a cation (positive) and an anion (negative). The name is simply the cation’s name followed by the anion’s name with its ending changed to <strong>-ide</strong>.</p>
+        <p>An <strong>ionic compound</strong> is built from a cation (positive) and an anion (negative). The name is the cation’s name followed by the anion’s name with its ending changed to <strong>-ide</strong>.</p>
         <div class="concept-grid">
           <div class="concept"><h4><span class="n">1</span> Write the cation</h4><p>Metal name unchanged: sodium, calcium, aluminum. Ammonium (NH₄⁺) also comes first.</p></div>
           <div class="concept"><h4><span class="n">2</span> Write the anion</h4><p>Change the element ending to -ide: chlorine → chloride, oxygen → oxide, nitrogen → nitride.</p></div>
@@ -131,7 +131,7 @@ export const body = `
           <li><strong>Polyatomic ion present?</strong> Keep the ion’s name; use parentheses if it repeats.</li>
           <li><strong>Two nonmetals?</strong> Covalent. Use prefixes for the number of each atom.</li>
         </ul>
-        ${callout('', 'Reverse it', 'Formula → name asks: which cation and anion are present, and what charges make the formula neutral? Work out the charge before you name anything.')}
+        ${callout('', 'Reverse it', 'The reverse direction asks which cation and anion are present, and which charges make the formula neutral. Work out the charge before you name anything.')}
       </div>
     </div>
   `)}

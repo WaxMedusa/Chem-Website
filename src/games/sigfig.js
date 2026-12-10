@@ -1,13 +1,17 @@
-import { shuffle } from '../lib/dom.js';
-import { SIGFIG_ITEMS } from '../data/banks.js';
+import { SIGFIG_ITEMS, HARD_SIGFIG_ITEMS } from '../data/banks.js';
 import { analyzeSigFigs } from '../lib/sigfigs.js';
 import { showResults } from '../lib/results.js';
+import { drawIds } from '../lib/pool.js';
 
-export function mountSigFig(root) {
-  const rounds = shuffle(SIGFIG_ITEMS).slice(0, 8).map((item) => ({
-    ...item,
-    parsed: analyzeSigFigs(item.display),
-  }));
+export function mountSigFig(root, { difficulty = 'normal' } = {}) {
+  const hard = difficulty === 'hard';
+  const pool = hard ? HARD_SIGFIG_ITEMS : SIGFIG_ITEMS;
+  const count = Math.min(hard ? 10 : 8, pool.length);
+  const ids = drawIds(hard ? 'sigfig:hard' : 'sigfig', pool.map((_, i) => i), count);
+  const rounds = ids.map((index) => {
+    const item = pool[index];
+    return { ...item, parsed: analyzeSigFigs(item.display) };
+  });
 
   let index = 0;
   let correct = 0;
@@ -18,7 +22,7 @@ export function mountSigFig(root) {
     <div class="quiz" data-accent="lime">
       <div class="quiz-hud">
         <span class="hud-left">Number 1 of ${rounds.length}</span>
-        <span class="hud-right"><span class="hud-score">0 correct</span></span>
+        <span class="hud-right">${hard ? '<span class="hud-mode">Hard</span>' : ''}<span class="hud-score">0 correct</span></span>
       </div>
       <div class="quiz-bar"><i style="width:0%"></i></div>
       <div class="q-slot"></div>
@@ -46,12 +50,12 @@ export function mountSigFig(root) {
 
     slot.innerHTML = `
       <div class="qcard">
-        <div class="q-eyebrow">Sig Fig Sniper, ${round.display.includes('×') ? 'scientific notation' : 'measured number'}</div>
+        <div class="q-eyebrow">Sig Fig Sniper, ${round.display.includes('×') ? 'scientific notation' : 'measured number'}${hard ? ', hard' : ''}</div>
         <h2 class="q-prompt">Click every digit that is significant.</h2>
         <div class="sig-picker" id="sig-picker" style="margin-top:20px">
           ${digits}${parsed.scientific ? `<span class="sf-exp">&nbsp;× 10${parsed.exponent}</span>` : ''}
         </div>
-        <p class="q-hintline">Trailing zeros are the tricky part: they count only if there is a decimal point.</p>
+        ${hard ? '' : '<p class="q-hintline">Trailing zeros are the tricky part: they count only if there is a decimal point.</p>'}
         <div class="q-actions">
           <button class="btn btn-primary btn-arrow" type="button" id="sig-check">Check</button>
         </div>
@@ -124,11 +128,12 @@ export function mountSigFig(root) {
       mount: root,
       gameId: 'sigfig',
       pct,
+      difficulty,
       stats: [
         { n: `${correct}/${rounds.length}`, l: 'exact counts' },
         { n: `${pct}%`, l: 'accuracy' },
       ],
-      onRetry: () => mountSigFig(root),
+      onRetry: () => mountSigFig(root, { difficulty }),
     });
   };
 

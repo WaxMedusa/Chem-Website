@@ -5,7 +5,7 @@ export const body = `
     <div class="split">
       <div class="prose stack gap-sm">
         <p><strong>Physical properties</strong> describe the substance as it is: color, density, melting point, boiling point, conductivity, malleability, solubility, state at room temperature, magnetism. Measure them and the substance is still the same substance.</p>
-        <p>They come in two useful flavours: <strong>intensive</strong> properties (density, melting point) do not depend on how much you have, while <strong>extensive</strong> properties (mass, volume) do. Density is the classic way to identify a metal because it is intensive.</p>
+        <p>Two kinds matter here. <strong>Intensive</strong> properties (density, melting point) do not depend on how much you have. <strong>Extensive</strong> properties (mass, volume) do. Density helps identify a metal because it is intensive.</p>
         ${callout('', 'Keep the identity', 'If ice melts to water, H₂O is still H₂O. Melting point and state are physical properties, and melting is a physical change.')}
       </div>
       <div class="concept-grid" style="grid-template-columns:1fr">
@@ -17,7 +17,7 @@ export const body = `
     </div>
   `)}
 
-  ${usec('03.2', 'Chemical properties', 'A chemical property describes how a substance reacts, how it changes into a new substance.', `
+  ${usec('03.2', 'Chemical properties', 'A chemical property describes how a substance reacts and changes into a new one.', `
     <div class="split">
       <div class="prose stack gap-sm">
         <p><strong>Chemical properties</strong> are only observed by carrying out a reaction: flammability, reactivity with water or acid, oxidation (rusting or tarnishing), decomposition, and whether a substance is an acid or a base. The key idea is that the original substance is consumed and a new one appears.</p>
@@ -29,7 +29,7 @@ export const body = `
         ${example({
           label: 'Example: chemical or physical?',
           q: 'A copper roof slowly turns green over many years.',
-          steps: ['The green coating is a new compound (copper carbonate/patina).', 'Copper metal is being converted, not just reshaped.', 'A reaction with air and moisture has occurred.'],
+          steps: ['The green coating is a new compound (copper carbonate/patina).', 'The copper metal changes into a new compound.', 'A reaction with air and moisture has occurred.'],
           answer: 'Chemical change, oxidation',
         })}
         ${example({
@@ -42,7 +42,7 @@ export const body = `
     </div>
   `)}
 
-  ${usec('03.3', 'Side by side', 'The comparison your exam will ask you to make.', `
+  ${usec('03.3', 'Side by side', 'Use this table to classify any statement.', `
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>Question</th><th>Physical property</th><th>Chemical property</th></tr></thead>

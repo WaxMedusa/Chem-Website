@@ -5,7 +5,7 @@ export const body = `
   ${usec('01.1', 'Temperature: Celsius and kelvin', 'Kelvin starts at absolute zero, so it never goes negative. It is the temperature scale chemistry uses.', `
     <div class="split">
       <div class="stack gap-sm prose">
-        <p>Temperature measures the average kinetic energy of the particles in a sample. Two scales do the job in this course:</p>
+        <p>Temperature measures the average kinetic energy of the particles in a sample. This course uses two scales:</p>
         <div class="keyvals">
           <div class="keyval"><span class="k">Celsius</span><span class="v">Water freezes at 0 °C and boils at 100 °C. Degrees Celsius are the same size as kelvin.</span></div>
           <div class="keyval"><span class="k">Kelvin</span><span class="v">Starts at absolute zero, the coldest possible temperature. The unit is kelvin (K), with no degree sign.</span></div>

@@ -13,6 +13,15 @@ import {
   FLAME_QUESTIONS,
   GROUP_QUESTIONS,
   RUTHERFORD_QUESTIONS,
+  HARD_SIGFIG_ITEMS,
+  HARD_PRECISION_QUESTIONS,
+  HARD_PROPERTY_ITEMS,
+  HARD_ATOM_QUESTIONS,
+  HARD_ION_QUESTIONS,
+  HARD_SPECTRUM_QUESTIONS,
+  HARD_FLAME_QUESTIONS,
+  HARD_GROUP_QUESTIONS,
+  HARD_RUTHERFORD_QUESTIONS,
   thermalQuestions,
   massQuestions,
   densityQuestions,
@@ -31,10 +40,11 @@ import {
   rutherfordQuestions,
   finalExamQuestions,
 } from '../src/data/banks.js';
-import { PREFIXES, COMPOUNDS } from '../src/data/compounds.js';
+import { PREFIXES, PREFIX_MATCH_PAIRS, COMPOUNDS } from '../src/data/compounds.js';
 import { analyzeSigFigs } from '../src/lib/sigfigs.js';
 import { UNITS, GAMES } from '../src/data/units.js';
 import { ELEMENTS } from '../src/data/elements.js';
+import { resetPools } from '../src/lib/pool.js';
 
 let checks = 0;
 
@@ -432,6 +442,144 @@ check('data and game sources keep the headline counts derived', () => {
   assert.match(prefixGame, /\$\{prefixNames\}/);
   assert.match(read('data/banks.js'), /PREFIXES\.map/);
   assert.doesNotMatch(prefixGame, /Mono, di, tri, tetra, penta, hexa, hepta, octa, nona, deca/);
+});
+
+check('prefix match pools can fill two rounds with real prefixes', () => {
+  const names = ['mono', 'di', 'tri', 'tetra', 'penta', 'hexa', 'hepta', 'octa', 'nona', 'deca', 'undeca', 'dodeca', 'trideca', 'tetradeca', 'pentadeca', 'hexadeca', 'heptadeca', 'octadeca', 'nonadeca', 'icosa'];
+  const alkanes = ['undecane', 'dodecane', 'tridecane', 'tetradecane', 'pentadecane', 'hexadecane', 'heptadecane', 'octadecane', 'nonadecane', 'icosane'];
+  assert.equal(PREFIX_MATCH_PAIRS.length, 20, 'prefix match pool must hold 20 pairs');
+  for (let n = 1; n <= 20; n += 1) {
+    const pair = PREFIX_MATCH_PAIRS.find((p) => p.n === n);
+    assert.ok(pair, `missing prefix pair for ${n}`);
+    assert.equal(pair.prefix, `${names[n - 1]}-`, `wrong prefix for ${n}`);
+    assert.ok(pair.example, `missing example for ${n}`);
+    if (n >= 11) assert.equal(pair.example, alkanes[n - 11], `wrong example for ${n}`);
+  }
+});
+
+check('hard mass questions always have a positive answer and a real reaction', () => {
+  resetPools();
+  const questions = massQuestions(400, 'hard');
+  let magnesium = 0;
+  let methane = 0;
+
+  for (const question of questions) {
+    const prompt = textOf(question.prompt);
+    assert.ok(question.value > 0, `hard mass answer must be positive: ${prompt}`);
+    assert.doesNotMatch(prompt, /nitrogen dioxide/i, 'hard mass must not invent a reaction');
+
+    const ch4 = /([\d.]+) g of methane burns completely in ([\d.]+) g of oxygen.*?If ([\d.]+) g of carbon dioxide/.exec(prompt);
+    if (ch4) {
+      methane += 1;
+      const m = Number(ch4[1]);
+      near(Number(ch4[2]) / m, 4);
+      near(Number(ch4[3]) / m, 2.75);
+      near(question.value / m, 2.25);
+    }
+
+    const mg = /When ([\d.]+) g of magnesium burns in oxygen, ([\d.]+) g of magnesium oxide forms/.exec(prompt);
+    if (mg) {
+      magnesium += 1;
+      near(Number(mg[1]) / question.value, 1.5);
+      near(Number(mg[2]) / Number(mg[1]), 5 / 3);
+    }
+  }
+
+  assert.ok(magnesium > 0, 'hard mass suite did not generate a magnesium question');
+  assert.ok(methane > 0, 'hard mass suite did not generate a methane question');
+});
+
+check('the question banks are much larger and hard mode has its own pool', () => {
+  const banks = [
+    ['sigfig', SIGFIG_ITEMS, HARD_SIGFIG_ITEMS, (item) => item.display, sigFigQuestions],
+    ['precision', PRECISION_QUESTIONS, HARD_PRECISION_QUESTIONS, (item) => item.prompt, precisionQuestions],
+    ['property', PROPERTY_ITEMS, HARD_PROPERTY_ITEMS, (item) => item.label, propertyQuestions],
+    ['atom', ATOM_QUESTIONS, HARD_ATOM_QUESTIONS, (item) => item.prompt, atomQuestions],
+    ['ion', ION_QUESTIONS, HARD_ION_QUESTIONS, (item) => item.prompt, ionQuestions],
+    ['spectrum', SPECTRUM_QUESTIONS, HARD_SPECTRUM_QUESTIONS, (item) => item.prompt, spectrumQuestions],
+    ['flame', FLAME_QUESTIONS, HARD_FLAME_QUESTIONS, (item) => item.prompt, flameQuestions],
+    ['group', GROUP_QUESTIONS, HARD_GROUP_QUESTIONS, (item) => item.prompt, groupQuestions],
+    ['rutherford', RUTHERFORD_QUESTIONS, HARD_RUTHERFORD_QUESTIONS, (item) => item.prompt, rutherfordQuestions],
+  ];
+
+  const minimums = {
+    sigfig: 24, precision: 24, property: 32, atom: 36, ion: 28,
+    spectrum: 24, flame: 20, group: 24, rutherford: 20,
+  };
+
+  for (const [name, normal, hard, promptOf, build] of banks) {
+    assert.ok(normal.length >= minimums[name], `${name}: normal bank is too small (${normal.length})`);
+    assert.ok(hard.length >= 14, `${name}: hard bank is too small (${hard.length})`);
+
+    const normalPrompts = new Set(normal.map(promptOf));
+    for (const item of hard) {
+      assert.ok(!normalPrompts.has(promptOf(item)), `${name}: hard item repeats a normal prompt`);
+    }
+
+    const questions = build(10, 'hard');
+    assert.equal(questions.length, 10, `${name}: hard round returned the wrong count`);
+    questions.forEach((question, index) => validateQuestion(question, `${name}:hard[${index}]`));
+  }
+
+  for (const [name, build] of [
+    ['thermal', thermalQuestions],
+    ['mass', massQuestions],
+    ['density', densityQuestions],
+    ['photon', photonQuestions],
+    ['forge', forgeQuestions],
+    ['name', nameQuestions],
+    ['prefix', prefixQuestions],
+  ]) {
+    const questions = build(10, 'hard');
+    assert.equal(questions.length, 10, `${name}: hard round returned the wrong count`);
+    questions.forEach((question, index) => validateQuestion(question, `${name}:hard[${index}]`));
+  }
+});
+
+check('a round never repeats a question, and new rounds avoid old ones', () => {
+  resetPools();
+
+  const first = sigFigQuestions(10);
+  const second = sigFigQuestions(10);
+  assert.equal(new Set(first.map((q) => q.prompt)).size, first.length, 'sigfig round repeated a prompt');
+  const seen = new Set(first.map((q) => q.prompt));
+  assert.equal(second.filter((q) => seen.has(q.prompt)).length, 0, 'sigfig repeated a question in the next round');
+
+  resetPools();
+  const atomFirst = atomQuestions(10);
+  const atomSecond = atomQuestions(10);
+  const atomSeen = new Set(atomFirst.map((q) => q.prompt));
+  assert.equal(atomSecond.filter((q) => atomSeen.has(q.prompt)).length, 0, 'atom repeated a question in the next round');
+
+  resetPools();
+  const exam = finalExamQuestions();
+  assert.equal(new Set(exam.map((q) => q.prompt)).size, exam.length, 'the final exam repeated a question');
+  const next = finalExamQuestions();
+  const examSeen = new Set(exam.map((q) => q.prompt));
+  assert.equal(next.filter((q) => examSeen.has(q.prompt)).length, 0, 'the next final exam repeated a question');
+});
+
+check('no all-caps label styling', () => {
+  const stylesRoot = new URL('../styles/', import.meta.url);
+  const files = readdirSync(stylesRoot).filter((file) => file.endsWith('.css'));
+  assert.ok(files.length >= 5, 'expected the site stylesheets');
+  for (const file of files) {
+    const source = readFileSync(new URL(file, stylesRoot), 'utf8');
+    assert.doesNotMatch(source, /text-transform:\s*uppercase/i, `${file} applies uppercase text`);
+  }
+});
+
+check('analytics is not loaded anywhere', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /_vercel\/insights|window\.va\b|@vercel\/analytics/, 'index.html still loads analytics');
+
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.ok(!pkg.dependencies || !pkg.dependencies['@vercel/analytics'], 'package.json still lists analytics');
+
+  for (const url of collectJsFiles(SRC_ROOT)) {
+    const source = readFileSync(url, 'utf8');
+    assert.doesNotMatch(source, /@vercel\/analytics|_vercel\/insights/, `${url.pathname} still loads analytics`);
+  }
 });
 
 console.log(`\nContent checks passed: ${checks} suites.`);

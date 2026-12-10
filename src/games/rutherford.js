@@ -8,8 +8,11 @@ const FOIL = 560;
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
-export function mountRutherford(root) {
-  const questions = rutherfordQuestions(4);
+export function mountRutherford(root, { difficulty = 'normal' } = {}) {
+  const hard = difficulty === 'hard';
+  const questions = rutherfordQuestions(hard ? 6 : 4, difficulty);
+  const target = hard ? 400 : 200;
+  const checkWord = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][questions.length] || String(questions.length);
   let fired = 0;
   let straight = 0;
   let deflected = 0;
@@ -62,22 +65,22 @@ export function mountRutherford(root) {
           <div class="lab-side">
             <div class="callout" style="margin:0">
               <span class="ico">Mission</span>
-              <div>Fire at least <strong>200 particles</strong> for the full lab score, then answer the four checks below.</div>
+              <div>Fire at least <strong>${target} particles</strong> for the full lab score, then answer the ${questions.length} checks below.</div>
             </div>
             <div class="keyvals">
               <div class="keyval"><span class="k">Expected</span><span class="v">Almost all pass straight through</span></div>
-              <div class="keyval"><span class="k">Observed</span><span class="v">A few deflect, a very few bounce back</span></div>
+              <div class="keyval"><span class="k">Observed</span><span class="v">A few deflect, a few bounce back</span></div>
               <div class="keyval"><span class="k">Conclusion</span><span class="v">Small, dense, positive nucleus</span></div>
             </div>
           </div>
         </div>
 
         <div class="lab-q">
-          <div class="eyebrow">Four checks</div>
+          <div class="eyebrow">${checkWord} checks</div>
           <div class="stack gap-sm" style="margin-top:12px">
             ${questions.map((q, qi) => `
               <div class="qcard" style="padding:20px" data-q="${qi}">
-                <div class="q-eyebrow">Check ${qi + 1} of 4</div>
+                <div class="q-eyebrow">Check ${qi + 1} of ${questions.length}</div>
                 <h3 class="q-prompt" style="font-size:1.18rem;margin-top:8px">${q.prompt}</h3>
                 <div class="q-answers" data-answers="${qi}" style="margin-top:14px">
                   ${q.options.map((option, oi) => `
@@ -89,7 +92,7 @@ export function mountRutherford(root) {
               </div>`).join('')}
           </div>
           <div class="row row-between row-wrap" style="margin-top:16px">
-            <p class="q-hintline" style="margin:0" id="lab-finish-note">Answer all four checks to finish the lab.</p>
+            <p class="q-hintline" style="margin:0" id="lab-finish-note">Answer all ${questions.length} checks to finish the lab.</p>
             <button class="btn btn-primary btn-arrow" type="button" id="lab-finish" disabled>Finish the lab</button>
           </div>
         </div>
@@ -290,7 +293,7 @@ export function mountRutherford(root) {
     set('lab-back-stat', back);
     set('lab-pct', fired ? `${((back / fired) * 100).toFixed(1)}%` : '0%');
     const bar = root.querySelector('#lab-bar');
-    if (bar) bar.style.width = `${Math.min(100, (fired / 200) * 100)}%`;
+    if (bar) bar.style.width = `${Math.min(100, (fired / target) * 100)}%`;
   };
 
   const drawHist = () => {
@@ -346,7 +349,7 @@ export function mountRutherford(root) {
     drawHist();
   });
 
-  /* ---------------- four checks ---------------- */
+  /* ---------------- checks ---------------- */
 
   const answeredState = new Array(questions.length).fill(null);
 
@@ -390,18 +393,19 @@ export function mountRutherford(root) {
   finishBtn.addEventListener('click', () => {
     stopLoop();
     const quizPart = (correct / questions.length) * 70;
-    const labPart = Math.min(30, (fired / 200) * 30);
+    const labPart = Math.min(30, (fired / target) * 30);
     const pct = Math.round(quizPart + labPart);
     showResults({
       mount: root,
       gameId: 'rutherford',
       pct,
+      difficulty,
       stats: [
         { n: `${correct}/${questions.length}`, l: 'checks' },
         { n: String(fired), l: 'particles fired' },
         { n: String(back), l: 'bounced back' },
       ],
-      onRetry: () => mountRutherford(root),
+      onRetry: () => mountRutherford(root, { difficulty }),
     });
   });
 

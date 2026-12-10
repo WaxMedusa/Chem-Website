@@ -29,7 +29,6 @@
   font-family: var(--mono);
   font-size: 0.6rem;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--dim);
 }
 .crumbs a:hover { color: var(--text); }
@@ -232,7 +231,6 @@
   font-family: var(--mono);
   font-size: 0.66rem;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--accent);
   font-weight: 500;
 }
@@ -263,7 +261,7 @@
 
 .readout-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--line); }
 .readout-strip .ro { padding: 12px 14px; background: #0a101c; }
-.readout-strip .k { display: block; font-family: var(--mono); font-size: 0.52rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.readout-strip .k { display: block; font-family: var(--mono); font-size: 0.52rem; letter-spacing: 0.12em; color: var(--dim); }
 .readout-strip .v { display: block; margin-top: 4px; font-family: var(--mono); font-size: 0.92rem; color: #e8eef8; }
 
 .density-figure { display: flex; align-items: flex-end; gap: 14px; justify-content: center; min-height: 190px; }
@@ -282,7 +280,7 @@
 .photon-lab .pl-controls { flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px; }
 .pl-values { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .pl-value { padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line); background: rgba(6, 8, 15, 0.45); }
-.pl-value .k { display: block; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.pl-value .k { display: block; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.1em; color: var(--dim); }
 .pl-value .v { display: block; margin-top: 3px; font-family: var(--mono); font-size: 0.88rem; color: #eef2f9; }
 
 .band-detail {
@@ -363,7 +361,7 @@
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.025);
 }
-.ref-formula .rf-k { font-family: var(--mono); font-size: 0.53rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.ref-formula .rf-k { font-family: var(--mono); font-size: 0.53rem; letter-spacing: 0.12em; color: var(--dim); }
 .ref-formula .rf-f { margin-top: 7px; font-family: var(--mono); font-size: 0.92rem; color: #eef2f9; }
 .ref-formula .rf-n { margin-top: 6px; font-size: 0.68rem; line-height: 1.45; color: var(--muted); }
 
@@ -408,7 +406,7 @@
 .exam-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 30px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--line); }
 .exam-facts .ef { padding: 16px; background: rgba(7, 10, 18, 0.8); }
 .exam-facts .ef .n { display: block; font-family: var(--display); font-size: 1.9rem; line-height: 1; }
-.exam-facts .ef .l { display: block; margin-top: 6px; font-family: var(--mono); font-size: 0.53rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.exam-facts .ef .l { display: block; margin-top: 6px; font-family: var(--mono); font-size: 0.53rem; letter-spacing: 0.12em; color: var(--dim); }
 .exam-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; margin: 24px 0 0; padding: 0; list-style: none; }
 .exam-list li { position: relative; padding-left: 20px; font-size: 0.83rem; color: var(--muted); }
 .exam-list li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--accent); font-size: 0.7rem; }
@@ -443,7 +441,7 @@
 /* progress in unit hero */
 .unit-progress { display: flex; align-items: center; gap: 12px; max-width: 330px; margin-top: 22px; }
 .unit-progress .meter { flex: 1; }
-.unit-progress .up-label { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+.unit-progress .up-label { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.1em; color: var(--dim); white-space: nowrap; }
 
 /* footer note */
 .end-note {
@@ -458,7 +456,6 @@
   font-family: var(--mono);
   font-size: 0.58rem;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--dim);
 }
 

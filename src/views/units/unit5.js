@@ -37,7 +37,7 @@ function waveMarkup(nm) {
 }
 
 export const body = `
-  ${usec('05.1', 'Wavelength and frequency', 'Two ways of describing the same wave. They move in opposite directions.', `
+  ${usec('05.1', 'Wavelength and frequency', 'Two ways to describe one wave. When one rises, the other falls.', `
     <div class="split-wide">
       <div class="stack gap-sm">
         ${waveMarkup(560)}
@@ -79,7 +79,7 @@ export const body = `
     ${callout('', 'Notice the pattern', '650 nm is red light. Red has the longest visible wavelength and the <strong>lowest</strong> frequency. Violet, at about 400 nm, has the shortest wavelength and the highest frequency.')}
   `)}
 
-  ${usec('05.2', 'The electromagnetic spectrum', 'Same light, wildly different wavelengths. The name of a region is just a wavelength range.', `
+  ${usec('05.2', 'The electromagnetic spectrum', 'All these regions are light. They differ in wavelength, from long radio waves to short gamma rays.', `
     <div class="split-wide">
       <div class="prose stack gap-sm">
         <p>The electromagnetic spectrum runs from radio waves (metres long) to gamma rays (smaller than an atom). Visible light is a tiny sliver in the middle, from about 400 nm to 700 nm.</p>
@@ -167,7 +167,7 @@ export const body = `
     </div>
   `)}
 
-  ${usec('05.5', 'Matter waves: λ = h / mv', 'de Broglie said particles have a wavelength too. For everyday objects it is absurdly small.', `
+  ${usec('05.5', 'Matter waves: λ = h / mv', 'de Broglie said particles have a wavelength too. For everyday objects it is far smaller than an atom.', `
     <div class="split">
       <div class="stack gap-sm">
         ${formulaBlock('λ = h / (m v)', 'de Broglie wavelength')}

@@ -21,7 +21,7 @@ const FAMILIES = [
   },
   {
     key: 'noble', name: 'Noble gases', where: 'Group 18', color: '#0b687e', examples: 'He, Ne, Ar, Kr, Xe, Rn',
-    text: 'A full valence shell makes them extremely unreactive. He, Ne and Ar are the classic “inert” gases.',
+    text: 'A full valence shell makes them unreactive. He, Ne and Ar are the usual inert gases.',
   },
   {
     key: 'transition', name: 'Transition metals', where: 'Groups 3–12 (d-block)', color: '#2450b8', examples: 'Fe, Cu, Zn, Ag, Au, Ni',
@@ -101,7 +101,7 @@ export const body = `
     ${callout('', 'How to remember the blocks', 'Groups 1 and 2 are the s-block; 13–18 are the p-block; 3–12 are the d-block transition metals; the two separated rows are the f-block inner transition metals.')}
   `)}
 
-  ${usec('07.4', 'The exceptions worth memorizing', 'A handful of table facts show up in almost every exam.', `
+  ${usec('07.4', 'The exceptions worth memorizing', 'Know these table facts.', `
     <div class="trap-grid">
       ${callout('', 'Group 1', 'Alkali metals are Group 1 <strong>except hydrogen</strong>. They form 1+ ions and react with water to make hydrogen gas and a hydroxide.')}
       ${callout('', 'Group 2', 'Alkaline earth metals form 2+ ions. Magnesium and calcium are the ones you will meet in lab.')}

@@ -20,7 +20,7 @@ function subFor(pct, game) {
   if (pct >= 90) return 'That is the level you want walking into the final. Try a different game or run the mixed exam.';
   if (pct >= 70) return 'You have the ideas. The last points come from the exceptions. Go back over the worked examples and play again.';
   if (pct >= 45) return `Read ${game.unit ? `the Unit ${game.unit} notes` : 'the explanations'} once, then replay. The explanation under each miss is the short version.`;
-  return 'Slow down and read the explanations. A short review of the unit will make the next run feel completely different.';
+  return 'Slow down and read the explanations. Then review the unit before the next run.';
 }
 
 export function showResults({
@@ -31,14 +31,15 @@ export function showResults({
   extraHTML = '',
   onRetry,
   retryLabel = 'Play again',
+  difficulty = 'normal',
 }) {
   const game = gameId === 'final'
     ? { title: 'Final exam', unit: null }
     : (gameById(gameId) || { title: 'Round', unit: 1 });
   const rounded = Math.max(0, Math.min(100, Math.round(pct)));
-  const isBest = saveBest(gameId, rounded);
+  const isBest = saveBest(gameId, rounded, difficulty);
   recordPlay(gameId);
-  const best = getBest(gameId);
+  const best = getBest(gameId, difficulty);
   window.dispatchEvent(new CustomEvent('chem:progress'));
 
   if (isBest && rounded > 0) toast('New personal best');
@@ -65,7 +66,7 @@ export function showResults({
       <p class="finish-sub">${subFor(rounded, game)}</p>
       <div class="finish-stats">
         ${scoreStats.map((s) => `<div class="fs"><span class="n">${s.n}</span><span class="l">${s.l}</span></div>`).join('')}
-        <div class="fs"><span class="n">${best}%</span><span class="l">best</span></div>
+        <div class="fs"><span class="n">${best}%</span><span class="l">${difficulty === 'hard' ? 'hard best' : 'best'}</span></div>
       </div>
       ${extraHTML}
       <div class="finish-actions">

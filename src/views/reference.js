@@ -25,7 +25,7 @@ export function renderReference(view) {
         <div class="ph-copy">
           <div class="crumbs"><a href="#/">Chem Final</a><span>/</span><span>Reference</span></div>
           <h1>Reference lab.</h1>
-          <p class="ph-lede">Every equation, constant, ion, prefix and color the exam can ask for, on one printable page.</p>
+          <p class="ph-lede">The equations, constants, ions, prefixes and colors for this course, on one printable page.</p>
         </div>
         <div class="ph-side">
           <button class="btn btn-sm" id="print-ref" type="button">Print this page</button>

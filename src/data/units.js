@@ -88,7 +88,7 @@ export const UNITS = [
 export const GAMES = [
   {
     id: 'thermal', num: 1, title: 'Thermal Rush', unit: 1, accent: 'amber',
-    tagline: 'Convert °C and K against the clock. 75 seconds, as many as you can.',
+    tagline: 'Convert °C and K against the clock. As many as you can before time runs out.',
     mode: 'quiz',
   },
   {

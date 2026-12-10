@@ -3,7 +3,7 @@
 import { POLYATOMIC, PREFIXES } from '../data/compounds.js';
 import { FLAME_TESTS } from '../data/spectrum.js';
 import { chargeText, formulaHTML } from '../lib/dom.js';
-import { getBest } from '../lib/store.js';
+import { bestAny, getBest } from '../lib/store.js';
 import { unitByNum } from '../data/units.js';
 
 export function usec(num, title, sub, body) {
@@ -121,7 +121,8 @@ const MODE_LABELS = {
 };
 
 export function gameCardHTML(game) {
-  const best = getBest(game.id);
+  const best = bestAny(game.id);
+  const hard = getBest(game.id, 'hard');
   return `
     <a class="game-card" href="#/game/${game.id}" data-accent="${game.accent}">
       <div class="g-top">
@@ -132,7 +133,7 @@ export function gameCardHTML(game) {
       <p>${game.tagline}</p>
       <div class="g-foot">
         <span>${MODE_LABELS[game.mode] || game.mode}</span>
-        <span class="g-best">${best === null ? 'Not played' : `Best ${best}%`}</span>
+        <span class="g-best">${best === null ? 'Not played' : `Best ${best}%`}${hard !== null ? '<span class="g-hard">Hard</span>' : ''}</span>
       </div>
     </a>`;
 }

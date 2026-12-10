@@ -1,4 +1,3 @@
-import { inject } from '@vercel/analytics';
 import { UNITS, GAMES } from './data/units.js';
 import { overallReadiness } from './lib/store.js';
 import { teardown } from './lib/lifecycle.js';
@@ -8,9 +7,6 @@ import { renderReference } from './views/reference.js';
 import { renderGames } from './views/games.js';
 import { renderGame } from './views/game.js';
 import { renderFinal } from './views/final.js';
-
-// Initialize Vercel Web Analytics
-inject();
 
 const view = document.getElementById('view');
 const side = document.getElementById('side');

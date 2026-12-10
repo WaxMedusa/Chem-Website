@@ -1,11 +1,11 @@
 import { GAMES, UNITS } from '../data/units.js';
 import { FINAL_EXAM_COUNT } from '../data/banks.js';
-import { getBest } from '../lib/store.js';
+import { bestAny } from '../lib/store.js';
 import { gameCardHTML } from './partials.js';
 
 export function renderGames(view) {
-  const played = GAMES.filter((g) => getBest(g.id) !== null).length;
-  const scores = GAMES.map((g) => getBest(g.id)).filter((s) => s !== null);
+  const played = GAMES.filter((g) => bestAny(g.id) !== null).length;
+  const scores = GAMES.map((g) => bestAny(g.id)).filter((s) => s !== null);
   const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
 
   view.innerHTML = `
@@ -14,7 +14,7 @@ export function renderGames(view) {
         <div class="ph-copy">
           <div class="crumbs"><a href="#/">Chem Final</a><span>/</span><span>Games</span></div>
           <h1>Games.</h1>
-          <p class="ph-lede">${GAMES.length} short games, one per idea. Each round shows the answer and the rule behind it, so a wrong answer still moves you forward.</p>
+          <p class="ph-lede">${GAMES.length} short games, one per idea. Each round shows the answer and the rule behind it, so a wrong answer still moves you forward. Every game has a Hard mode.</p>
         </div>
         <div class="ph-side">
           <span class="badge">${played} of ${GAMES.length} played</span>

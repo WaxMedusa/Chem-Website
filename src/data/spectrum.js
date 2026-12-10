@@ -64,7 +64,7 @@ export const EM_BANDS = [
     short: '0.01 – 10 nm',
     color: '#0e7490',
     text: '#ecfeff',
-    desc: 'Very short wavelength and high energy. X-rays pass through soft tissue but are absorbed by dense bone and metal.',
+    desc: 'Short wavelength and high energy. X-rays pass through soft tissue but are absorbed by dense bone and metal.',
     uses: 'Medical imaging, crystallography, security scanners',
   },
   {

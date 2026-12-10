@@ -2,7 +2,7 @@ import { usec, formulaBlock, example, callout, dataTable } from '../partials.js'
 import { analyzeSigFigs, markedNumberHTML } from '../../lib/sigfigs.js';
 
 export const body = `
-  ${usec('02.1', 'Which digits count?', 'Significant figures are the digits that carry measured information. Zeros are the only hard part.', `
+  ${usec('02.1', 'Which digits count?', 'Significant figures are the digits that carry measured information. Zeros need the most care.', `
     <div class="split">
       <div class="stack gap-sm prose">
         <p>Every measurement has some uncertainty. Significant figures are the digits you can trust, plus one estimated digit. Rather than counting decimal places, count the digits that actually came from the measurement.</p>
@@ -94,7 +94,7 @@ export const body = `
     </div>
   `)}
 
-  ${usec('02.4', 'Rounding without losing the thread', 'One clean habit prevents almost every sig-fig error.', `
+  ${usec('02.4', 'Rounding without losing the thread', 'Round once, at the end of the calculation.', `
     <div class="split">
       <div class="prose stack gap-sm">
         <p>Do not round in the middle of a calculation. Keep the extra digits in your calculator, then round once at the end. In a multi-step problem, apply the rule after each operation to see what precision the result supports, but carry the unrounded value forward.</p>

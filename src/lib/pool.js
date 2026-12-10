@@ -1,0 +1,107 @@
+/* Shuffle bags: questions do not repeat until the bank runs out. */
+
+import { shuffle } from './dom.js';
+
+const KEY = 'chemfinal.bags.v1';
+const memory = new Map();
+let loaded = false;
+
+function load() {
+  if (loaded) return;
+  loaded = true;
+  try {
+    const raw = localStorage.getItem(KEY);
+    const data = raw ? JSON.parse(raw) : null;
+    if (data && typeof data === 'object') {
+      for (const [key, list] of Object.entries(data)) {
+        if (Array.isArray(list)) memory.set(key, list);
+      }
+    }
+  } catch {
+    /* storage can be unavailable; the in-memory bag still works */
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(memory)));
+  } catch {
+    /* ignore */
+  }
+}
+
+function bag(key) {
+  load();
+  return memory.get(key) || [];
+}
+
+function set(key, list) {
+  load();
+  memory.set(key, list);
+  save();
+}
+
+/**
+ * Draw `count` ids from `ids`, in order, without repeats until every id is used.
+ * Asking for the whole pool returns all of it and starts a fresh cycle.
+ */
+export function drawIds(key, ids, count) {
+  const want = Math.min(count, ids.length);
+  if (want <= 0) return [];
+  if (want >= ids.length) {
+    set(key, []);
+    return shuffle(ids.slice());
+  }
+
+  let current = bag(key).filter((id) => ids.includes(id));
+  if (current.length < want) {
+    const used = new Set(current);
+    current = [...current, ...shuffle(ids.filter((id) => !used.has(id)))];
+  }
+
+  const picked = current.slice(0, want);
+  set(key, current.slice(want));
+  return picked;
+}
+
+/**
+ * Draw `count` made questions and avoid prompts used in earlier rounds.
+ * When the bank is used up the history starts again, so it still fills a round.
+ */
+export function drawUnique(key, count, make) {
+  const recent = new Set(bag(key));
+  const now = new Set();
+  const out = [];
+
+  let guard = count * 160 + 240;
+  while (out.length < count && guard > 0) {
+    guard -= 1;
+    const q = make();
+    if (!q || typeof q.prompt !== 'string') continue;
+    if (recent.has(q.prompt) || now.has(q.prompt)) continue;
+    now.add(q.prompt);
+    out.push(q);
+  }
+
+  if (out.length < count) {
+    recent.clear();
+    let extra = count * 160;
+    while (out.length < count && extra > 0) {
+      extra -= 1;
+      const q = make();
+      if (!q || typeof q.prompt !== 'string' || now.has(q.prompt)) continue;
+      now.add(q.prompt);
+      out.push(q);
+    }
+  }
+
+  set(key, [...recent, ...now].slice(-600));
+  return out;
+}
+
+/** Forget every stored bag. */
+export function resetPools() {
+  load();
+  memory.clear();
+  save();
+}

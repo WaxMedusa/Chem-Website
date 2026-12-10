@@ -64,12 +64,12 @@ export const body = `
     </div>
     <div class="split" style="margin-top:16px">
       <div class="prose stack gap-sm">
-        <p>A beam of alpha particles was aimed at a very thin sheet of gold. A zinc-sulfide screen around the foil flashed when an alpha particle hit it, so the team could count particles at each angle.</p>
-        <p>Most alpha particles went straight through. A small fraction were deflected through large angles. A very small number, roughly one in 8,000, came almost straight back. Rutherford later described the result as being as surprising as firing a shell at tissue paper and having it bounce back.</p>
+        <p>A beam of alpha particles was aimed at a thin sheet of gold. A zinc-sulfide screen around the foil flashed when an alpha particle hit it, so the team could count particles at each angle.</p>
+        <p>Most alpha particles went straight through. A small fraction were deflected through large angles. A small number, roughly one in 8,000, came almost straight back. Rutherford later described the result as being as surprising as firing a shell at tissue paper and having it bounce back.</p>
       </div>
       <div class="stack gap-sm">
         ${callout('', 'The observation that changed the model', 'A large-angle deflection requires a concentrated positive charge, far more concentrated than a spread-out sphere could provide.')}
-        ${callout('trap', 'The foil is not the point', 'Gold was chosen because it can be rolled extremely thin and is heavy. The conclusion is about atoms in general, not about gold specifically.')}
+        ${callout('trap', 'The foil is not the point', 'Gold was chosen because it can be rolled thin and is heavy. The conclusion is about atoms in general, not about gold specifically.')}
       </div>
     </div>
   `)}
@@ -78,7 +78,7 @@ export const body = `
     ${dataTable(['Observation', 'Conclusion', 'What it tells you'], [
       ['Most alpha particles pass straight through', 'The atom is mostly empty space', 'Electrons occupy a volume far larger than the nucleus.'],
       ['Some are deflected at large angles', 'There is a concentrated positive charge', 'The nucleus repels the positive alpha particles.'],
-      ['A very few bounce almost straight back', 'The nucleus is tiny, dense, and contains most of the mass', 'Only a head-on encounter with a massive positive object can reverse the particle.'],
+      ['A few bounce almost straight back', 'The nucleus is tiny, dense, and contains most of the mass', 'Only a head-on encounter with a massive positive object can reverse the particle.'],
       ['The deflection pattern is the same for different foils', 'The nucleus is a general feature of atoms', 'It is not a property of gold alone.'],
     ])}
     <div class="grid grid-3" style="margin-top:18px">
@@ -106,7 +106,7 @@ export const body = `
     })}
   `)}
 
-  ${usec('08.4', 'What Rutherford could not explain', 'The nuclear model was a huge step, but not the final one.', `
+  ${usec('08.4', 'What Rutherford could not explain', 'The nuclear model explained the scattering. It did not explain why atoms are stable.', `
     <div class="split">
       <div class="prose stack gap-sm">
         <p>Classical physics said an electron orbiting a nucleus should radiate energy continuously and spiral in within a tiny fraction of a second. Rutherford’s model had no answer for why atoms are stable, and it did not explain why atoms emit only certain colors of light.</p>

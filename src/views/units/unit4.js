@@ -4,7 +4,7 @@ import { BY_Z } from '../../data/elements.js';
 import { isotopeSuffix } from '../../lib/chem.js';
 
 export const body = `
-  ${usec('04.1', 'The three particles', 'Almost every atomic-structure question is counting one of these three.', `
+  ${usec('04.1', 'The three particles', 'Count these three particles to read any atom.', `
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>Particle</th><th>Symbol</th><th>Charge</th><th>Relative mass</th><th>Where it lives</th></tr></thead>
@@ -22,7 +22,7 @@ export const body = `
     </div>
   `)}
 
-  ${usec('04.2', 'Counting: Z, A and charge', 'These three relationships answer nearly every question.', `
+  ${usec('04.2', 'Counting: Z, A and charge', 'Use these relationships to count particles.', `
     <div class="split">
       <div class="prose stack gap-sm">
         <div class="keyvals">

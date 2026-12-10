@@ -38,7 +38,7 @@ const FAMILY_NOTES = {
   alkaline: 'Two valence electrons, so these metals form 2+ ions. Less reactive than the alkali metals but still reactive.',
   chalcogen: 'Group 16. Six valence electrons; they tend to gain two to form 2− ions. Oxygen and sulfur are the familiar members.',
   halogen: 'Group 17. Seven valence electrons; they gain one to form 1− ions and exist as diatomic molecules (F₂, Cl₂, Br₂, I₂).',
-  noble: 'Group 18. A full valence shell makes these gases extremely unreactive. The “noble” part is earned.',
+  noble: 'Group 18. A full valence shell makes these gases unreactive.',
   transition: 'Groups 3–12 (the d-block). Many form colored ions and can have more than one stable charge, which is why Roman numerals appear in their names.',
   inner: 'The two f-block rows below the main table: lanthanides (57–71) and actinides (89–103).',
   lanthanide: 'The 4f row, elements 57–71. Often called the rare-earth metals; they are chemically similar to one another.',

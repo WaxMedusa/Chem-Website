@@ -1,9 +1,13 @@
-import { sample } from '../lib/dom.js';
-import { PROPERTY_ITEMS } from '../data/banks.js';
+import { PROPERTY_ITEMS, HARD_PROPERTY_ITEMS } from '../data/banks.js';
 import { showResults } from '../lib/results.js';
+import { drawIds } from '../lib/pool.js';
 
-export function mountPropertySort(root) {
-  const items = sample(PROPERTY_ITEMS, 10).map((item, i) => ({ ...item, id: `p${i}` }));
+export function mountPropertySort(root, { difficulty = 'normal' } = {}) {
+  const hard = difficulty === 'hard';
+  const pool = hard ? HARD_PROPERTY_ITEMS : PROPERTY_ITEMS;
+  const count = Math.min(hard ? 14 : 10, pool.length);
+  const ids = drawIds(hard ? 'sort:hard' : 'sort', pool.map((_, i) => i), count);
+  const items = ids.map((index, i) => ({ ...pool[index], id: `p${i}` }));
   let placed = {};
   let selected = null;
   let checked = false;
@@ -19,7 +23,7 @@ export function mountPropertySort(root) {
       <div class="quiz" data-accent="teal">
         <div class="quiz-hud">
           <span class="hud-left">Property Sort, ${placedCount} of ${items.length} placed</span>
-          <span class="hud-right"><span class="hud-score">${checked ? `${correct} / ${items.length} correct` : 'place every statement'}</span></span>
+          <span class="hud-right">${hard ? '<span class="hud-mode">Hard</span>' : ''}<span class="hud-score">${checked ? `${correct} / ${items.length} correct` : 'place every statement'}</span></span>
         </div>
         <div class="quiz-bar"><i style="width:${(placedCount / items.length) * 100}%"></i></div>
         <div class="qcard">
@@ -37,7 +41,7 @@ export function mountPropertySort(root) {
             ${['physical', 'chemical'].map((bin) => `
               <div class="sort-bin ${checked ? 'checked' : ''}" data-bin="${bin}" role="button" tabindex="0" aria-label="Place the selected statement in the ${bin} bin">
                 <h4>${bin === 'physical' ? 'Physical' : 'Chemical'} <span class="count">${binCount(bin)}</span></h4>
-                <p style="font-size:.68rem;color:var(--dim);margin:-4px 0 4px">${bin === 'physical' ? 'Measured without changing identity' : 'Describes a reaction or a new substance'}</p>
+                ${hard ? '' : `<p style="font-size:.68rem;color:var(--dim);margin:-4px 0 4px">${bin === 'physical' ? 'Measured without changing identity' : 'Describes a reaction or a new substance'}</p>`}
                 <div class="sort-items">
                   ${items.filter((item) => placed[item.id] === bin).map((item) => {
                     const isRight = checked && item.bin === bin;
@@ -61,7 +65,7 @@ export function mountPropertySort(root) {
             ${checked ? `
               <div class="q-feedback${correct === items.length ? '' : ' bad'}">
                 <div class="fb-head">${correct === items.length ? 'Perfect sort' : `${correct} of ${items.length} correct`}</div>
-                <div class="fb-body">The explanations sit under each statement. Physical properties can be measured without changing the substance; chemical properties describe a reaction that makes a new substance.</div>
+                <div class="fb-body">The explanations sit under each statement. Physical properties can be measured without changing the substance; chemical properties describe a reaction that makes a new substance.${hard ? ' Hard mode: you must classify every statement correctly to score 100%.' : ''}</div>
               </div>` : ''}
           </div>
         </div>
@@ -147,11 +151,12 @@ export function mountPropertySort(root) {
         mount: root,
         gameId: 'sort',
         pct: (correct / items.length) * 100,
+        difficulty,
         stats: [
           { n: `${correct}/${items.length}`, l: 'classified' },
           { n: `${Math.round((correct / items.length) * 100)}%`, l: 'accuracy' },
         ],
-        onRetry: () => mountPropertySort(root),
+        onRetry: () => mountPropertySort(root, { difficulty }),
       });
     });
   };

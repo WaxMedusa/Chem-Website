@@ -15,6 +15,7 @@ export function startQuiz({
   buildQuestions,
   timeLimit = 0,
   showBreakdown = false,
+  difficulty = 'normal',
 }) {
   const game = gameById(gameId) || { id: gameId, title: 'Game', unit: 1 };
   let cleanup = [];
@@ -46,6 +47,7 @@ export function startQuiz({
         <div class="quiz-hud">
           <span class="hud-left"></span>
           <span class="hud-right">
+            ${difficulty === 'hard' ? '<span class="hud-mode">Hard</span>' : ''}
             <span class="hud-score">0 correct</span>
             ${timeLimit ? '<span class="hud-timer"></span>' : ''}
           </span>
@@ -332,6 +334,7 @@ export function startQuiz({
         pct,
         stats,
         extraHTML: extra,
+        difficulty,
         onRetry: begin,
       });
     }

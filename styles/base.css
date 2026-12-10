@@ -137,7 +137,6 @@ h3.card-title {
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -305,7 +304,6 @@ sub { vertical-align: sub; }
   font-family: var(--mono);
   font-size: 0.66rem;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--dim);
 }
 

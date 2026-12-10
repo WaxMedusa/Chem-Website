@@ -1628,7 +1628,10 @@ mark.sf-hit { color: var(--pen); }
 }
 .skip-link { background: var(--pen); color: #fff8ec; border-radius: 1px; }
 
-:focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.atom-stage :focus-visible,
+.atom-controls :focus-visible,
+.canvas-wrap :focus-visible { outline-color: var(--highlight); }
 
 @keyframes shake {
   10%, 90% { transform: translateX(-2px); }
@@ -1804,3 +1807,67 @@ mark.sf-hit { color: var(--pen); }
   .muted, .prose p, table.data td { color: var(--ink-2); }
   .view { max-width: none; }
 }
+
+/* ---------- difficulty mode switch ---------- */
+
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-2);
+}
+
+.mode-switch .chip {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  padding: 5px 13px;
+  font-size: .7rem;
+  letter-spacing: .01em;
+  line-height: 1.55;
+  color: var(--dim);
+}
+
+.mode-switch .chip:hover { color: var(--ink); border: 0; }
+
+.mode-switch .chip.active {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+}
+
+.hud-mode {
+  font-family: var(--sans);
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--dim);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 2px 7px;
+  margin-right: 8px;
+}
+
+.g-hard {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  vertical-align: 1px;
+}
+
+/* press feedback lands on pointer-down, not on release */
+.chip:active { transform: scale(0.97); }
+.q-answer:active:not(:disabled) { background: var(--paper-2); }
+.study-toggle:active { transform: scale(0.98); }
+
+/* tight headings, calm paragraphs */
+h1, h2, h3, .q-prompt { text-wrap: balance; }
+.prose p, .lede, .ph-lede, .u-lede, .hero-lede, .tagline, .finish-sub { text-wrap: pretty; }

@@ -1,16 +1,78 @@
-import { PREFIXES } from '../data/compounds.js';
+import { PREFIX_MATCH_PAIRS } from '../data/compounds.js';
 import { shuffle } from '../lib/dom.js';
+import { drawIds } from '../lib/pool.js';
 import { showResults } from '../lib/results.js';
 import { onTeardown } from '../lib/lifecycle.js';
 
-export function mountPrefixMatch(root) {
-  const deck = shuffle(PREFIXES.flatMap((p, i) => [
+const LAST_KEY = 'chemfinal.prefix.last.v1';
+let fallbackLast = {};
+
+function readLast() {
+  try {
+    const raw = localStorage.getItem(LAST_KEY);
+    const data = raw ? JSON.parse(raw) : null;
+    return data && typeof data === 'object' ? data : {};
+  } catch {
+    return fallbackLast;
+  }
+}
+
+function saveLast(mode, list) {
+  try {
+    const data = readLast();
+    data[mode] = list;
+    localStorage.setItem(LAST_KEY, JSON.stringify(data));
+  } catch {
+    fallbackLast = { ...fallbackLast, [mode]: list };
+  }
+}
+
+/** Draw one round and keep it disjoint from the previous round of the same mode. */
+export function drawPrefixPairs(difficulty = 'normal') {
+  const hard = difficulty === 'hard';
+  const mode = hard ? 'hard' : 'normal';
+  const count = hard ? 10 : 8;
+  const ids = drawIds(
+    hard ? 'prefix-match:hard' : 'prefix-match',
+    PREFIX_MATCH_PAIRS.map((_, i) => i),
+    count,
+  );
+  const last = new Set(readLast()[mode] || []);
+  let chosen = ids;
+
+  if (chosen.some((id) => last.has(id))) {
+    const kept = new Set(chosen);
+    const spare = PREFIX_MATCH_PAIRS.map((_, i) => i).filter((i) => !last.has(i) && !kept.has(i));
+    chosen = chosen.map((id) => {
+      if (!last.has(id)) return id;
+      const next = spare.shift();
+      return next === undefined ? id : next;
+    });
+  }
+
+  saveLast(mode, chosen);
+  return chosen.map((i) => PREFIX_MATCH_PAIRS[i]);
+}
+
+export function resetPrefixMatch() {
+  fallbackLast = {};
+  try {
+    localStorage.removeItem(LAST_KEY);
+  } catch {
+    /* storage can be unavailable; the fallback is already clear */
+  }
+}
+
+export function mountPrefixMatch(root, { difficulty = 'normal' } = {}) {
+  const hard = difficulty === 'hard';
+  const pairs = drawPrefixPairs(difficulty);
+  const deck = shuffle(pairs.flatMap((p, i) => [
     { uid: `n${i}`, pair: i, face: String(p.n), kind: 'number', alt: `${p.n}` },
     { uid: `p${i}`, pair: i, face: p.prefix.replace('-', ''), kind: 'prefix', alt: p.prefix },
   ]));
 
-  const totalPairs = PREFIXES.length;
-  const prefixNames = PREFIXES.map((p) => {
+  const totalPairs = pairs.length;
+  const prefixNames = PREFIX_MATCH_PAIRS.map((p) => {
     const word = p.prefix.replace('-', '');
     return word.charAt(0).toUpperCase() + word.slice(1);
   }).join(', ');
@@ -47,7 +109,7 @@ export function mountPrefixMatch(root) {
       <div class="qcard">
         <div class="q-eyebrow">Covalent prefixes</div>
         <h2 class="q-prompt">Pair every number with its prefix.</h2>
-        <p class="q-hintline" style="margin-top:8px">${prefixNames}. One flip reveals two cards.</p>
+        <p class="q-hintline" style="margin-top:8px">${hard ? 'One flip reveals two cards.' : `${prefixNames}. One flip reveals two cards.`}</p>
         <div class="memory-grid" id="mem-grid">
           ${deck.map((card) => `
             <button class="mem-card" type="button" data-uid="${card.uid}" aria-label="Hidden card" aria-pressed="false">
@@ -138,17 +200,18 @@ export function mountPrefixMatch(root) {
   });
 
   const finish = () => {
-    const pct = Math.max(0, 100 - misses * 6);
+    const pct = Math.max(0, 100 - misses * (hard ? 10 : 6));
     showResults({
       mount: root,
       gameId: 'prefix',
       pct,
+      difficulty,
       stats: [
         { n: String(moves), l: 'moves' },
         { n: String(misses), l: 'misses' },
         { n: formatTime(seconds), l: 'time' },
       ],
-      onRetry: () => mountPrefixMatch(root),
+      onRetry: () => mountPrefixMatch(root, { difficulty }),
     });
   };
 

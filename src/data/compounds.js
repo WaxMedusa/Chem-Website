@@ -141,6 +141,22 @@ export const PREFIXES = [
   { n: 10, prefix: 'deca-', example: 'tetraphosphorus decoxide' },
 ];
 
+/* Larger pool for the Prefix Match game only. The quiz and exam keep PREFIXES (1-10).
+   The extra pairs are the IUPAC numerical prefixes for 11-20, with real alkane examples. */
+export const PREFIX_MATCH_PAIRS = [
+  ...PREFIXES,
+  { n: 11, prefix: 'undeca-', example: 'undecane' },
+  { n: 12, prefix: 'dodeca-', example: 'dodecane' },
+  { n: 13, prefix: 'trideca-', example: 'tridecane' },
+  { n: 14, prefix: 'tetradeca-', example: 'tetradecane' },
+  { n: 15, prefix: 'pentadeca-', example: 'pentadecane' },
+  { n: 16, prefix: 'hexadeca-', example: 'hexadecane' },
+  { n: 17, prefix: 'heptadeca-', example: 'heptadecane' },
+  { n: 18, prefix: 'octadeca-', example: 'octadecane' },
+  { n: 19, prefix: 'nonadeca-', example: 'nonadecane' },
+  { n: 20, prefix: 'icosa-', example: 'icosane' },
+];
+
 export const CATIONS = [
   { label: 'Na⁺ sodium', formula: 'Na', charge: 1 },
   { label: 'K⁺ potassium', formula: 'K', charge: 1 },

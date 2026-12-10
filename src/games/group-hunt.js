@@ -1,12 +1,14 @@
 import { GROUP_ROUNDS } from '../data/banks.js';
 import { BY_SYMBOL, familyOf, matchFamily } from '../data/elements.js';
 import { periodicTableHTML } from '../components/periodic.js';
-import { shuffle } from '../lib/dom.js';
+import { drawIds } from '../lib/pool.js';
 import { showResults } from '../lib/results.js';
 import { onTeardown } from '../lib/lifecycle.js';
 
-export function mountGroupHunt(root) {
-  const rounds = shuffle(GROUP_ROUNDS);
+export function mountGroupHunt(root, { difficulty = 'normal' } = {}) {
+  const hard = difficulty === 'hard';
+  const order = drawIds('group-hunt', GROUP_ROUNDS.map((_, i) => i), GROUP_ROUNDS.length);
+  const rounds = order.map((i) => GROUP_ROUNDS[i]);
   let index = 0;
   let correct = 0;
   let wrong = 0;
@@ -67,11 +69,12 @@ export function mountGroupHunt(root) {
       mount: root,
       gameId: 'group',
       pct,
+      difficulty,
       stats: [
         { n: `${correct}/${rounds.length}`, l: 'families found' },
         { n: String(wrong), l: 'wrong clicks' },
       ],
-      onRetry: () => mountGroupHunt(root),
+      onRetry: () => mountGroupHunt(root, { difficulty }),
     });
   };
 
@@ -113,6 +116,21 @@ export function mountGroupHunt(root) {
       cell.classList.add('miss');
       const t = setTimeout(() => cell.classList.remove('miss'), 500);
       timeouts.add(t);
+
+      if (hard) {
+        locked = true;
+        feedback.innerHTML = `
+          <div class="q-feedback bad">
+            <div class="fb-head">Round over. ${el.name} (${el.sym}) is ${familyOf(el)}</div>
+            <div class="fb-body">${round.hint}</div>
+          </div>`;
+        scoreOut.textContent = `${correct} correct, ${wrong} wrong`;
+        bar.style.width = `${((index + 1) / rounds.length) * 100}%`;
+        const advance = setTimeout(next, 1400);
+        timeouts.add(advance);
+        return;
+      }
+
       feedback.innerHTML = `
         <div class="q-feedback bad">
           <div class="fb-head">${el.name} (${el.sym}) is ${familyOf(el)}</div>

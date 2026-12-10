@@ -51,7 +51,7 @@ export function renderFinal(view) {
         <header class="game-head">
           <div class="eyebrow">Mixed final, all ${UNITS.length} units</div>
           <h1>Final exam</h1>
-          <p class="tagline">${FINAL_EXAM_COUNT} questions. Twelve minutes. Read the explanations; they are the review.</p>
+          <p class="tagline">${FINAL_EXAM_COUNT} questions. Twelve minutes. Read the explanations. They are the review.</p>
         </header>
         <div id="final-slot"></div>
       </div>`;
