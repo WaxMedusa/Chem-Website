@@ -65,8 +65,27 @@ export function drawIds(key, ids, count) {
 }
 
 /**
+ * Draw `count` made questions for an audit sample: prompts stay unique, but
+ * concept tags may repeat so a small bank can supply a large review sample.
+ */
+export function drawSample(count, make) {
+  const out = [];
+  const prompts = new Set();
+  let guard = count * 200 + 500;
+  while (out.length < count && guard > 0) {
+    guard -= 1;
+    const q = make();
+    if (!q || typeof q.prompt !== 'string' || prompts.has(q.prompt)) continue;
+    prompts.add(q.prompt);
+    out.push(q);
+  }
+  return out;
+}
+
+/**
  * Draw `count` made questions and avoid prompts used in earlier rounds.
- * When the bank is used up the history starts again, so it still fills a round.
+ * A concept never repeats inside one round; when the bank cannot supply
+ * `count` distinct concepts, the call fails instead of silently repeating.
  */
 export function drawUnique(key, count, make) {
   const recent = new Set(bag(key));
@@ -87,15 +106,21 @@ export function drawUnique(key, count, make) {
   }
 
   if (out.length < count) {
-    recent.clear();
     let extra = count * 160;
     while (out.length < count && extra > 0) {
       extra -= 1;
       const q = make();
-      if (!q || typeof q.prompt !== 'string' || now.has(q.prompt)) continue;
+      if (!q || typeof q.prompt !== 'string') continue;
+      const concept = q.concept || q.prompt;
+      if (now.has(q.prompt) || concepts.has(concept)) continue;
       now.add(q.prompt);
+      concepts.add(concept);
       out.push(q);
     }
+  }
+
+  if (out.length < count) {
+    throw new Error(`drawUnique(${key}) could only build ${out.length} of ${count} distinct concepts`);
   }
 
   set(key, [...recent, ...now].slice(-600));

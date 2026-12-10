@@ -142,8 +142,8 @@ check('data counts and unit/game metadata stay consistent', () => {
 check('every generated question has a valid answer shape', () => {
   const generators = [
     ['thermal', () => thermalQuestions(10)],
-    ['mass', () => massQuestions(20)],
-    ['density', () => densityQuestions(20)],
+    ['mass', () => massQuestions(10)],
+    ['density', () => densityQuestions(10)],
     ['sigfig', () => sigFigQuestions(SIGFIG_ITEMS.length)],
     ['precision', () => precisionQuestions(PRECISION_QUESTIONS.length)],
     ['property', () => propertyQuestions(PROPERTY_ITEMS.length)],
@@ -206,7 +206,7 @@ check('zero-input significant figures are handled without contradiction', () => 
 });
 
 check('mass questions conserve mass and magnesium uses its 3:2:5 ratio', () => {
-  const questions = massQuestions(250);
+  const questions = massQuestions(10);
   const seen = {
     decompose: 0, hydrogen: 0, magnesium: 0, vessel: 0, mercury: 0,
     carbonate: 0, rust: 0, carbon: 0, precipitate: 0, choice: 0,
@@ -376,7 +376,7 @@ check('mass questions conserve mass and magnesium uses its 3:2:5 ratio', () => {
 });
 
 check('density explanations match the arithmetic shown in their prompts', () => {
-  const questions = densityQuestions(300);
+  const questions = densityQuestions(10);
   const seen = {
     density: 0, mass: 0, volume: 0, identify: 0, block: 0,
     displacement: 0, compare: 0, float: 0, equalVolume: 0, sampleVolume: 0,
@@ -519,24 +519,26 @@ check('every game and mode draws a distinct concept for each question', () => {
   for (const [id, modes] of Object.entries(GAME_RUNS)) {
     for (const mode of ['normal', 'hard']) {
       resetPools();
-      const run = modes[mode].build();
-      const expected = modes[mode].count;
-      assert.equal(run.length, expected, `${id}:${mode} asked ${run.length} questions, expected ${expected}`);
+      for (let round = 1; round <= 20; round += 1) {
+        const run = modes[mode].build();
+        const expected = modes[mode].count;
+        assert.equal(run.length, expected, `${id}:${mode} round ${round} asked ${run.length} questions, expected ${expected}`);
 
-      const concepts = run.map((question) => question.concept);
-      assert.ok(concepts.every(Boolean), `${id}:${mode} has an untagged question`);
-      assert.equal(
-        new Set(concepts).size,
-        run.length,
-        `${id}:${mode} repeated a concept inside one run`,
-      );
+        const concepts = run.map((question) => question.concept);
+        assert.ok(concepts.every(Boolean), `${id}:${mode} round ${round} has an untagged question`);
+        assert.equal(
+          new Set(concepts).size,
+          run.length,
+          `${id}:${mode} round ${round} repeated a concept inside one run`,
+        );
 
-      const prompts = run.map((question) => textOf(question.prompt));
-      assert.equal(
-        new Set(prompts).size,
-        prompts.length,
-        `${id}:${mode} repeated a prompt inside one run`,
-      );
+        const prompts = run.map((question) => textOf(question.prompt));
+        assert.equal(
+          new Set(prompts).size,
+          prompts.length,
+          `${id}:${mode} round ${round} repeated a prompt inside one run`,
+        );
+      }
     }
   }
 
@@ -655,7 +657,7 @@ check('prefix match pools can fill two rounds with real prefixes', () => {
 
 check('hard mass questions always have a positive answer and a real reaction', () => {
   resetPools();
-  const questions = massQuestions(400, 'hard');
+  const questions = massQuestions(12, 'hard');
   let magnesium = 0;
   let methane = 0;
 

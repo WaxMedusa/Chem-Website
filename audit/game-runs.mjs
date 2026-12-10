@@ -12,7 +12,7 @@ import { SPECTRUM_ROUNDS, HARD_SPECTRUM_ROUNDS } from '../src/games/spectrum-sor
 
 const withPrompts = (prefix, questions) => questions.map((question) => ({
   ...question,
-  concept: `${prefix}:${question.prompt}`,
+  concept: question.concept || `${prefix}:${question.prompt}`,
 }));
 
 const quiz = (id, build) => (mode) => withPrompts(id, build(mode));

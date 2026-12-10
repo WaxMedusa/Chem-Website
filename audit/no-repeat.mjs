@@ -20,20 +20,28 @@ for (const [id, modes] of Object.entries(GAME_RUNS)) {
     const duplicateInside = prompts.length - new Set(prompts).size;
     const seen = new Set(prompts);
     const overlap = two.filter((q) => seen.has(textOf(q.prompt))).length;
+    const twoPrompts = two.map((q) => textOf(q.prompt));
+    const twoConceptCount = new Set(two.map((q) => q.concept)).size;
+    const twoDuplicateInside = twoPrompts.length - new Set(twoPrompts).size;
 
     if (id === 'group') {
       const setComplete = one.length === GROUP_ROUNDS.length && conceptCount === GROUP_ROUNDS.length;
-      const ok = one.length === modes[mode].count && duplicateInside === 0 && setComplete;
+      const twoSetComplete = two.length === GROUP_ROUNDS.length && twoConceptCount === GROUP_ROUNDS.length;
+      const ok = one.length === modes[mode].count && two.length === modes[mode].count
+        && duplicateInside === 0 && twoDuplicateInside === 0 && setComplete && twoSetComplete;
       if (!ok) bad += 1;
-      console.log(`${id}\t${mode}\t${one.length}\t${conceptCount}\tfull-set\t${ok ? 'ok' : `FAIL inside=${duplicateInside} set=${setComplete}`}`);
+      console.log(`${id}\t${mode}\t${one.length}\t${conceptCount}\tfull-set\t${ok ? 'ok' : `FAIL inside=${duplicateInside}/${twoDuplicateInside} set=${setComplete}/${twoSetComplete}`}`);
       continue;
     }
 
     const conceptGap = conceptCount < one.length;
+    const twoConceptGap = twoConceptCount < two.length;
     const expected = one.length === modes[mode].count;
-    const ok = overlap === 0 && duplicateInside === 0 && !conceptGap && expected;
+    const twoExpected = two.length === modes[mode].count;
+    const ok = overlap === 0 && duplicateInside === 0 && twoDuplicateInside === 0
+      && !conceptGap && !twoConceptGap && expected && twoExpected;
     if (!ok) bad += 1;
-    console.log(`${id}\t${mode}\t${one.length}\t${conceptCount}\t${overlap}\t${ok ? 'ok' : `FAIL inside=${duplicateInside} concepts=${conceptGap} count=${expected}`}`);
+    console.log(`${id}\t${mode}\t${one.length}\t${conceptCount}\t${overlap}\t${ok ? 'ok' : `FAIL inside=${duplicateInside}/${twoDuplicateInside} concepts=${conceptGap}/${twoConceptGap} count=${expected}/${twoExpected}`}`);
   }
 }
 
@@ -42,11 +50,15 @@ resetPrefixMatch();
 const examOne = FINAL_RUN.build();
 const examTwo = FINAL_RUN.build();
 const examPrompts = examOne.map((q) => textOf(q.prompt));
+const examTwoPrompts = examTwo.map((q) => textOf(q.prompt));
 const examConcepts = new Set(examOne.map((q) => q.concept)).size;
+const examTwoConcepts = new Set(examTwo.map((q) => q.concept)).size;
 const examSeen = new Set(examPrompts);
 const examOverlap = examTwo.filter((q) => examSeen.has(textOf(q.prompt))).length;
-const examOk = examOne.length === FINAL_RUN.count && examConcepts >= examOne.length
-  && new Set(examPrompts).size === examPrompts.length && examOverlap === 0;
+const examOk = examOne.length === FINAL_RUN.count && examTwo.length === FINAL_RUN.count
+  && examConcepts >= examOne.length && examTwoConcepts >= examTwo.length
+  && new Set(examPrompts).size === examPrompts.length
+  && new Set(examTwoPrompts).size === examTwoPrompts.length && examOverlap === 0;
 if (!examOk) bad += 1;
 console.log(`final\tmixed\t${examOne.length}\t${examConcepts}\t${examOverlap}\t${examOk ? 'ok' : 'FAIL'}`);
 

@@ -5,7 +5,7 @@ import { pick, randomInt, sample, sci, shuffle } from '../lib/dom.js';
 import { wavelengthToCss } from '../lib/color.js';
 import { CONSTANTS } from './spectrum.js';
 import { COMPOUNDS, PREFIXES, formulaKey } from './compounds.js';
-import { drawIds, drawUnique } from '../lib/pool.js';
+import { drawIds, drawSample, drawUnique } from '../lib/pool.js';
 
 const U = {
   1: 'Unit 1: Measurement',
@@ -57,7 +57,11 @@ function numeric({ unit, prompt, value, tolerance, unitLabel, solution, explain,
 
 const autoTol = (value, pct = 0.04) => Math.max(Math.abs(value) * pct, 1e-30);
 /** Give every maker a stable concept id so a run can require distinct templates. */
-const tagMakers = (prefix, makers, concepts = []) => makers.map((make, index) => () => ({ ...make(), concept: `${prefix}:${concepts[index] ?? index}` }));
+const tagMakers = (prefix, makers, concepts) => makers.map((make, index) => {
+  const concept = concepts?.[index];
+  if (!concept) throw new Error(`Missing concept tag for ${prefix} maker ${index}`);
+  return () => ({ ...make(), concept: `${prefix}:${concept}` });
+});
 const photonVisual = (nm) => `
   <div class="photon" style="--photon:${wavelengthToCss(nm)}">
     <span class="ring"></span><span class="ring"></span><span class="core"></span>
@@ -472,9 +476,10 @@ const thermalHard = tagMakers('thermal-hard', [
   'final-c-from-c-rise-k', 'final-k-from-k-drop-c',
 ]);
 
-export function thermalQuestions(count = 10, difficulty = 'normal') {
+export function thermalQuestions(count = 10, difficulty = 'normal', sample = false) {
   const hard = difficulty === 'hard';
   const makers = hard ? thermalHard : thermalNormal;
+  if (sample) return drawSample(count, () => pick(makers)());
   return drawUnique(hard ? 'thermal:hard' : 'thermal', count, () => pick(makers)());
 }
 
@@ -821,9 +826,10 @@ const massHard = tagMakers('mass-hard', [
   'baking-soda', 'reverse-magnesium', 'percent-gas',
 ]);
 
-export function massQuestions(count = 8, difficulty = 'normal') {
+export function massQuestions(count = 8, difficulty = 'normal', sample = false) {
   const hard = difficulty === 'hard';
   const makers = hard ? massHard : massNormal;
+  if (sample) return drawSample(count, () => pick(makers)());
   return drawUnique(hard ? 'mass:hard' : 'mass', count, () => pick(makers)());
 }
 
@@ -1212,9 +1218,10 @@ const densityHard = tagMakers('density-hard', [
   'volume-from-mass', 'mass-from-volume', 'liquid-density', 'compare-materials',
 ]);
 
-export function densityQuestions(count = 8, difficulty = 'normal') {
+export function densityQuestions(count = 8, difficulty = 'normal', sample = false) {
   const hard = difficulty === 'hard';
   const makers = hard ? densityHard : densityNormal;
+  if (sample) return drawSample(count, () => pick(makers)());
   return drawUnique(hard ? 'density:hard' : 'density', count, () => pick(makers)());
 }
 /* ------------------------------------------------------------------ unit 2 */
@@ -2763,9 +2770,10 @@ const photonHard = tagMakers('photon-hard', [
   'momentum', 'photon-rate',
 ]);
 
-export function photonQuestions(count = 8, difficulty = 'normal') {
+export function photonQuestions(count = 8, difficulty = 'normal', sample = false) {
   const hard = difficulty === 'hard';
   const makers = hard ? photonHard : photonNormal;
+  if (sample) return drawSample(count, () => pick(makers)());
   return drawUnique(hard ? 'photon:hard' : 'photon', count, () => pick(makers)());
 }
 

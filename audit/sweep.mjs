@@ -110,7 +110,7 @@ function solveThermal(q) {
   return null;
 }
 for (const mode of ['normal', 'hard']) {
-  for (const q of thermalQuestions(200, mode)) {
+  for (const q of thermalQuestions(200, mode, true)) {
     const s = solveThermal(q);
     if (!s) { noteUnmatched('thermal', mode, textOf(q.prompt)); continue; }
     if (s.choice) expectChoice('thermal', mode, q, s.choice);
@@ -167,7 +167,7 @@ function solveMass(q) {
   return null;
 }
 for (const mode of ['normal', 'hard']) {
-  for (const q of massQuestions(400, mode)) {
+  for (const q of massQuestions(400, mode, true)) {
     const s = solveMass(q);
     if (!s) { noteUnmatched('mass', mode, textOf(q.prompt)); continue; }
     expectValue('mass', mode, q, s.v, s.tol, s);
@@ -201,7 +201,7 @@ function solveDensity(q) {
   return null;
 }
 for (const mode of ['normal', 'hard']) {
-  for (const q of densityQuestions(400, mode)) {
+  for (const q of densityQuestions(400, mode, true)) {
     const s = solveDensity(q);
     if (!s) { noteUnmatched('density', mode, textOf(q.prompt)); continue; }
     if (s.choice) expectChoice('density', mode, q, s.choice);
@@ -232,7 +232,7 @@ function solvePhoton(q) {
   return null;
 }
 for (const mode of ['normal', 'hard']) {
-  for (const q of photonQuestions(300, mode)) {
+  for (const q of photonQuestions(300, mode, true)) {
     const s = solvePhoton(q);
     if (!s) { noteUnmatched('photon', mode, textOf(q.prompt)); continue; }
     if (s.choice) expectChoice('photon', mode, q, s.choice);
