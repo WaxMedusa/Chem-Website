@@ -147,8 +147,10 @@ export function startQuiz({
         });
         area.append(wrap);
         requestAnimationFrame(() => {
-          const first = wrap.querySelector('.q-answer');
-          if (first) first.focus({ preventScroll: true });
+          const prompt = slot.querySelector('.q-prompt');
+          if (!prompt) return;
+          prompt.setAttribute('tabindex', '-1');
+          prompt.focus({ preventScroll: true });
         });
       } else {
         const placeholders = {

@@ -1,0 +1,13 @@
+/* ============================================================
+   Chem Final — print
+   Loaded with media="print".
+   ============================================================ */
+
+.side, .toast, .ref-nav, .btn, .unit-switch, .unit-rail { display: none !important; }
+html, body { background: #fff; color: #111; }
+.main { padding: 0; }
+.card, .tool, .example, .table-wrap, .ref-formula { border-color: #ccc; background: #fff; box-shadow: none; }
+.muted, .prose p, table.data td { color: #333; }
+.view { max-width: none; animation: none; }
+.callout { flex-wrap: wrap; }
+.callout .ico { flex: 0 0 100%; max-width: none; }

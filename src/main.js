@@ -94,8 +94,8 @@ function setTitle(text) {
   document.title = text ? `${text} | Chem Final` : 'Chem Final: study notes and games';
 }
 
-function notFound() {
-  view.innerHTML = `
+function notFound(root = view) {
+  root.innerHTML = `
     <div class="card" style="margin-top:12vh;max-width:520px">
       <div class="card-kicker">404</div>
       <h1 class="display" style="font-size:3rem;margin-top:10px">Page not found.</h1>
@@ -127,8 +127,14 @@ function route() {
   teardown();
   jumpToTop();
 
+  // A fresh layer per route: the page transition restarts and the print,
+  // width and reduced-motion rules apply to the real content element.
+  const root = document.createElement('div');
+  root.className = 'view';
+  view.replaceChildren(root);
+
   if (!parts.length) {
-    renderHome(view);
+    renderHome(root);
     setTitle('');
     paintSidebar('home');
     paintReadiness();
@@ -140,30 +146,30 @@ function route() {
 
   if (section === 'unit') {
     const num = Number(arg);
-    if (renderUnit(view, num)) {
+    if (renderUnit(root, num)) {
       setTitle(`Unit ${pad(num)}: ${UNITS.find((u) => u.num === num)?.title || ''}`);
       paintSidebar('unit', num);
-    } else notFound();
+    } else notFound(root);
   } else if (section === 'reference') {
-    renderReference(view);
+    renderReference(root);
     setTitle('Reference lab');
     paintSidebar('reference');
   } else if (section === 'games') {
-    renderGames(view);
+    renderGames(root);
     setTitle('Games');
     paintSidebar('games');
   } else if (section === 'game' && arg) {
-    if (renderGame(view, arg)) {
+    if (renderGame(root, arg)) {
       const probe = document.querySelector('.game-head h1');
       setTitle(probe?.textContent || 'Game');
       paintSidebar('games');
-    } else notFound();
+    } else notFound(root);
   } else if (section === 'final') {
-    renderFinal(view);
+    renderFinal(root);
     setTitle('Final exam');
     paintSidebar('final');
   } else {
-    notFound();
+    notFound(root);
   }
 
   paintReadiness();

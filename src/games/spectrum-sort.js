@@ -150,7 +150,7 @@ export function mountSpectrumSort(root, { difficulty = 'normal' } = {}) {
               const item = placed[i] ? round.items.find((x) => x.key === placed[i]) : null;
               return item
                 ? `<span class="order-slot"><span class="n">${i + 1}</span><i style="width:8px;height:8px;border-radius:50%;background:${item.color};display:inline-block"></i>${item.label}</span>`
-                : `<span class="order-slot empty"><span class="n">${i + 1}</span> next</span>`;
+                : `<span class="order-slot empty" aria-label="Position ${i + 1}, ${i === placed.length ? 'next' : 'empty'}"><span class="n">${i + 1}</span>${i === placed.length ? 'next' : 'empty'}</span>`;
             }).join('')}
           </div>
 

@@ -24,7 +24,7 @@ export function renderGames(view) {
 
       <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px">
         <div>
-          <div class="card-kicker">When you have warmed up</div>
+          <div class="card-kicker">Before the final</div>
           <p class="muted" style="margin-top:5px;font-size:.84rem">A mixed ${FINAL_EXAM_COUNT}-question exam across all ${UNITS.length} units. You get a breakdown by unit at the end.</p>
         </div>
         <div class="row row-wrap gap-row">

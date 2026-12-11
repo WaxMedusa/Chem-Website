@@ -49,7 +49,7 @@ const PERIOD_COUNTS = Object.fromEntries(
 
 const familyCards = FAMILIES.map((family) => `
   <button class="card hover" type="button" data-family-jump="${family.key}"
-    style="text-align:left;border-top:2px solid ${family.color};cursor:pointer;background:var(--sheet);background:color-mix(in srgb, ${family.color} 7%, var(--sheet))">
+    style="text-align:left;border-top:2px solid ${family.color};cursor:pointer;background:color-mix(in srgb, ${family.color} 7%, var(--surface))">
     <div class="card-top">
       <div>
         <div class="card-kicker" style="color:${family.color}">${family.where}</div>

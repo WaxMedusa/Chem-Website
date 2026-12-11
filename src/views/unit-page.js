@@ -47,7 +47,7 @@ export function renderUnit(view, num) {
           <a class="btn btn-sm" href="#/game/${games[0].id}">Practise this unit</a>
         </div>
         <div class="unit-progress">
-          <span class="up-label">readiness</span>
+          <span class="up-label">Readiness</span>
           <span class="meter"><i id="unit-meter" style="width:${progress}%"></i></span>
           <span class="up-label" id="unit-pct">${progress}%</span>
         </div>
